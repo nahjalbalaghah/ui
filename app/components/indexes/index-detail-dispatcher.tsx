@@ -19,6 +19,7 @@ import {
 import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
 import Button from '@/app/components/button';
 import { parseTextReference } from '@/app/utils/text-reference';
+import PoetryDetailCard, { PoetryDetail, extractPoemInText } from '@/app/components/indexes/PoetryDetailCard';
 
 interface CombinedResult {
     type: 'Post' | 'Paragraph' | 'Radis' | 'Conclusion';
@@ -154,12 +155,14 @@ export default function IndexDetailDispatcher() {
     const [glossaryDescription, setGlossaryDescription] = useState<string | null>(null);
     const [hasLinkedTextReferences, setHasLinkedTextReferences] = useState(true);
     const [linkedFootnotes, setLinkedFootnotes] = useState<LinkedFootnote[]>([]);
+    const [poetryDetail, setPoetryDetail] = useState<PoetryDetail | null>(null);
 
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
             setError(null);
             setLinkedFootnotes([]);
+            setPoetryDetail(null);
             let detectedLanguage: 'english' | 'arabic' | undefined = undefined;
 
             try {
@@ -315,9 +318,9 @@ export default function IndexDetailDispatcher() {
 
                         try {
                             if (type === 'introduction') {
-                                const radisRes = await radisApi.getRadisIntroductionsByNumbers([sectionNumber]);
+                                const radisRes = await radisApi.getRadisIntroductionsByNumbers([refValue, sectionNumber]);
                                 if (radisRes.data && radisRes.data.length > 0) {
-                                    const item = radisRes.data[0];
+                                    const item = radisRes.data.find((r) => r.number === refValue) || radisRes.data[0];
                                     const preferred = detectedLanguage === 'arabic' ? (item.arabic || '') : (item.translation || '');
                                     const fallback = detectedLanguage === 'arabic' ? (item.translation || '') : (item.arabic || '');
                                     const textToSearch = preferred || fallback || '';
@@ -501,6 +504,34 @@ export default function IndexDetailDispatcher() {
                 combined.sort((a, b) => a.reference.localeCompare(b.reference, undefined, { numeric: true }));
                 setResults(combined);
 
+                if (category === 'quran-hadith' && indexItem?.category === 'Poetry') {
+                    const poem: string = indexItem.arabic_text || indexItem.verse_text || '';
+                    const passageOf = (r: CombinedResult): string => {
+                        if (r.type === 'Radis' || r.type === 'Conclusion') return r.data?.arabic || '';
+                        if (r.type === 'Paragraph') return r.data?.paragraph?.arabic || '';
+                        if (r.type === 'Post') {
+                            return ((r.data as Post).paragraphs || []).map((p) => p.arabic || '').join(' ');
+                        }
+                        return '';
+                    };
+                    // Prefer the texts this poem is linked to, then any other match.
+                    const linked = combined.filter((r) => textNumbers.includes(r.reference));
+                    const candidates = [...linked, ...combined.filter((r) => !linked.includes(r))];
+                    let poemInText = '';
+                    for (const r of candidates) {
+                        poemInText = extractPoemInText(passageOf(r), poem);
+                        if (poemInText) break;
+                    }
+                    setPoetryDetail({
+                        reference: textNumbers.join(', ') || indexItem.reference || '',
+                        poet: indexItem.poet || '',
+                        poem,
+                        translation: indexItem.english_translation || indexItem.verse_translation || '',
+                        poemInText,
+                        source: indexItem.source || '',
+                    });
+                }
+
                 if (category === 'names-places') {
                     try {
                         const glossaryRes = await namePlacesApi.getGlossaryDescription(term);
@@ -553,6 +584,7 @@ export default function IndexDetailDispatcher() {
             </div>
 
             <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-8">
+                {poetryDetail && <PoetryDetailCard detail={poetryDetail} />}
                 {category === 'names-places' && glossaryDescription && (
                     <div className="bg-[#43896B]/5 border-l-4 border-[#43896B] p-6 rounded-r-xl mb-8" dir={language === 'arabic' ? 'rtl' : 'ltr'}>
                         <p className={`text-gray-700 italic leading-relaxed ${language === 'arabic' ? 'text-right font-taha' : ''}`}>
