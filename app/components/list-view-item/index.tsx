@@ -18,7 +18,7 @@ interface ListViewItemProps {
   };
 }
 
-export default function ListViewItem({ item, contentType, listingParams }: ListViewItemProps) {
+export default function ListViewItem({ item, contentType, displayMode = 'both', listingParams }: ListViewItemProps) {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -51,11 +51,21 @@ export default function ListViewItem({ item, contentType, listingParams }: ListV
     return queryString ? `${baseUrl}?${queryString}` : baseUrl;
   };
 
-  // The listing shows each title once, in Arabic only, for every edition.
-  // Arabic-only editions (e.g. Attar) keep the Arabic title in `heading`; fall back to the post title.
+  // The listing shows each title once. Qutbuddin editions keep their English heading and TOC line
+  // above the Arabic; every other edition (e.g. Attar, Milani) shows the Arabic title only.
+  const editionTitles: string[] = (Array.isArray(item.editions) ? item.editions : item.editions ? [item.editions] : [])
+    .map((e: any) => String(e?.title || '').toLowerCase());
+  if (listingParams?.edition) editionTitles.push(listingParams.edition.toLowerCase());
+  const isQutbuddin = editionTitles.some(title => title.startsWith('qutbuddin'));
+  // The English/Arabic display choice only matters where English is shown
+  const showEnglish = isQutbuddin && displayMode !== 'arabic-only';
+  const showArabic = !isQutbuddin || displayMode !== 'english-only';
+
   const heading = item.heading && item.heading !== 'Untitled' ? item.heading : '';
   const headingIsArabic = isArabicText(heading) && !/[A-Za-z]/.test(heading);
   const arabicTitle = (item.TocArabic || (headingIsArabic ? heading : '') || item.title || '').trim();
+  const englishHeading = showEnglish && !headingIsArabic ? heading : '';
+  const tocEnglish = showEnglish ? (item.TocEnglish || '').replace(/\[\d+\]/g, '').replace(/\n/g, ' ').trim() : '';
 
   const getDisplayNumber = () => {
     if (item.sermonNumber) {
@@ -95,8 +105,18 @@ export default function ListViewItem({ item, contentType, listingParams }: ListV
         <div className="flex-grow min-w-0 py-6 pr-6 pl-8">
           <div className="flex flex-col lg:flex-row items-end gap-4 lg:items-start justify-between">
             <div className="flex-grow min-w-0">
-              {arabicTitle && (
-                <p className="font-taha text-sm lg:text-base text-gray-900 leading-tight" dir="rtl" style={{ lineHeight: '1.5' }}>
+              {englishHeading && (
+                <h3 className="text-sm lg:text-lg font-bold text-gray-900 group-hover:text-[#43896B] transition-colors duration-300 leading-normal">
+                  {truncateText(englishHeading, 150, 80)}
+                </h3>
+              )}
+              {tocEnglish && (
+                <p className="text-sm text-gray-700 mt-2 leading-relaxed">
+                  {truncateText(tocEnglish, 150, 80)}
+                </p>
+              )}
+              {showArabic && arabicTitle && (
+                <p className={`font-taha text-sm lg:text-base text-gray-900 leading-tight ${englishHeading || tocEnglish ? 'mt-2' : ''}`} dir="rtl" style={{ lineHeight: '1.5' }}>
                   {truncateText(arabicTitle.replace(/[()]/g, '').replace(/\n/g, ' '), 150, 80)}
                 </p>
               )}
