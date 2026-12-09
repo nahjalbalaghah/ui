@@ -20,6 +20,7 @@ export interface GlossaryEntry {
   posts?: {
     id: number;
     sermonNumber: string;
+    type?: string | null;
   }[];
 }
 
@@ -69,6 +70,39 @@ export const glossaryEntriesApi = {
       console.error('Error fetching glossary entries:', error);
       throw error;
     }
+  },
+
+  /**
+   * Fetches every source entry together with the orations, letters, sayings
+   * and paragraphs it is attached to. Pages through the whole collection.
+   */
+  async getAllSourceEntries(): Promise<GlossaryEntry[]> {
+    const pageSize = 100;
+    const all: GlossaryEntry[] = [];
+    let page = 1;
+    let pageCount = 1;
+
+    do {
+      const response = await api.get('/api/glossary-entries', {
+        params: {
+          'pagination[page]': page,
+          'pagination[pageSize]': pageSize,
+          'fields[0]': 'word',
+          'fields[1]': 'author',
+          'fields[2]': 'title',
+          'fields[3]': 'volumepage',
+          'fields[4]': 'authorDate',
+          'populate[paragraphs][fields][0]': 'number',
+          'populate[posts][fields][0]': 'sermonNumber',
+          'populate[posts][fields][1]': 'type',
+        },
+      });
+      all.push(...(response.data.data || []));
+      pageCount = response.data.meta?.pagination?.pageCount || 1;
+      page++;
+    } while (page <= pageCount);
+
+    return all;
   },
 
   async getGlossaryEntryByWord(word: string): Promise<GlossaryEntry | null> {

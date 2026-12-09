@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, MapPin, Bookmark, ScrollText, Languages, Scale, ArrowRight } from 'lucide-react'
+import { BookOpen, MapPin, Bookmark, ScrollText, Languages, Scale, ArrowRight, Library } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Button from '@/app/components/button'
@@ -63,6 +63,12 @@ const indexes = [
     title: "Glossary",
     description: "Explore the descriptions and meanings of various terms, names, and places from the glossary.",
     href: "/indexes/glossary"
+  },
+  {
+    icon: Library,
+    title: "Index of Sources",
+    description: "See every source available for each oration (khuṭba), letter (risāla), and saying (ḥikma) of Nahj al-Balaghah, grouped by text.",
+    href: "/indexes/sources"
   }
 ]
 

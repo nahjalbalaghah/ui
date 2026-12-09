@@ -7,9 +7,10 @@ import IndexTermsContent from '@/app/components/indexes/IndexTermsContent';
 import QuranHadithContent from '@/app/components/indexes/QuranHadithContent';
 import ReligiousConceptsContent from '@/app/components/indexes/ReligiousConceptsContent';
 import GlossaryContent from '@/app/components/indexes/GlossaryContent';
+import SourcesIndexContent from '@/app/components/indexes/SourcesIndexContent';
 import IndexDetailDispatcher from '@/app/components/indexes/index-detail-dispatcher';
 
-const VALID_SLUGS = ['names-places', 'terms', 'quran-hadith', 'religious-concepts', 'glossary'];
+const VALID_SLUGS = ['names-places', 'terms', 'quran-hadith', 'religious-concepts', 'glossary', 'sources'];
 
 const listingComponents: Record<string, React.FC> = {
   'names-places': NamesPlacesContent,
@@ -17,6 +18,7 @@ const listingComponents: Record<string, React.FC> = {
   'quran-hadith': QuranHadithContent,
   'religious-concepts': ReligiousConceptsContent,
   'glossary': GlossaryContent,
+  'sources': SourcesIndexContent,
 };
 
 export default function IndexSlugPage() {
@@ -41,6 +43,12 @@ export default function IndexSlugPage() {
       notFound();
     }
     return <ListingComponent />;
+  }
+
+  // The sources index has no detail pages of its own; each source links to
+  // the existing per-text sources pages.
+  if (slug === 'sources') {
+    notFound();
   }
 
   // Has details means detail/dispatcher page
