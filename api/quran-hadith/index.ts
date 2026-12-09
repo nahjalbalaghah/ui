@@ -23,6 +23,8 @@ export interface QuranHadith {
   english_translation?: string;
   category?: string;
   poet?: string;
+  /** Bibliographic source of a poem. Not yet a field in Strapi; shown when added. */
+  source?: string;
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
