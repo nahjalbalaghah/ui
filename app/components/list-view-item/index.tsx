@@ -1,9 +1,9 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { Book, Tag as TagIcon, ChevronDown } from 'lucide-react';
+import { Book, Tag as TagIcon } from 'lucide-react';
 import Link from 'next/link';
 import { type Post } from '@/api/posts';
-import { formatTextWithFootnotes, isArabicText } from '@/app/utils/text-formatting';
+import { isArabicText } from '@/app/utils/text-formatting';
 
 interface ListViewItemProps {
   item: Post;
@@ -18,8 +18,7 @@ interface ListViewItemProps {
   };
 }
 
-export default function ListViewItem({ item, contentType, displayMode = 'both', listingParams }: ListViewItemProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+export default function ListViewItem({ item, contentType, listingParams }: ListViewItemProps) {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -52,35 +51,11 @@ export default function ListViewItem({ item, contentType, displayMode = 'both', 
     return queryString ? `${baseUrl}?${queryString}` : baseUrl;
   };
 
-  const tocHeading = item.heading || item.TocEnglish || '';
-  const tocEnglish = item.TocEnglish || '';
-  // Arabic-only editions (e.g. Attar) have the Arabic heading in `heading` -- show it once, as Arabic
-  const headingIsArabic = isArabicText(tocHeading) && !/[A-Za-z]/.test(tocHeading);
-  const tocArabic = item.TocArabic || (headingIsArabic ? tocHeading : '');
-
-  const arabicTitle = tocArabic || item.title || '';
-  const englishHeading = headingIsArabic ? '' : tocHeading;
-
-  const headingTranslation = item.translations?.find((t: any) => t.type === 'en')?.text || '';
-
-  const sortedParagraphs = item.paragraphs?.slice().sort((a: any, b: any) => {
-    const parseNumber = (num: string) => {
-      const parts = num.split('.').map(p => parseInt(p, 10));
-      return parts[0] * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
-    };
-    return parseNumber(a.number || '999.999.999') - parseNumber(b.number || '999.999.999');
-  });
-
-  const firstParagraph = sortedParagraphs?.[0];
-  const firstParagraphArabic = firstParagraph?.arabic || '';
-  const firstParagraphEnglish = item?.translations?.find((t: any) => t.type === 'en')?.text || '';
-
-  const mainTranslationEnglish = item.translations?.find((t: any) => t.type === 'en')?.text || '';
-  const expandedEnglish = firstParagraphEnglish;
-  const expandedArabic = item.title || '';
-
-  const previewEnglish = tocEnglish || firstParagraphEnglish || headingTranslation;
-  const previewArabic = tocArabic || firstParagraphArabic || arabicTitle;
+  // The listing shows each title once, in Arabic only, for every edition.
+  // Arabic-only editions (e.g. Attar) keep the Arabic title in `heading`; fall back to the post title.
+  const heading = item.heading && item.heading !== 'Untitled' ? item.heading : '';
+  const headingIsArabic = isArabicText(heading) && !/[A-Za-z]/.test(heading);
+  const arabicTitle = (item.TocArabic || (headingIsArabic ? heading : '') || item.title || '').trim();
 
   const getDisplayNumber = () => {
     if (item.sermonNumber) {
@@ -120,19 +95,9 @@ export default function ListViewItem({ item, contentType, displayMode = 'both', 
         <div className="flex-grow min-w-0 py-6 pr-6 pl-8">
           <div className="flex flex-col lg:flex-row items-end gap-4 lg:items-start justify-between">
             <div className="flex-grow min-w-0">
-              {(displayMode === 'both' || displayMode === 'english-only') && englishHeading && (
-                <h3 className="text-sm lg:text-lg font-bold text-gray-900 group-hover:text-[#43896B] transition-colors duration-300 leading-normal">
-                  {truncateText(englishHeading, 150, 80)}
-                </h3>
-              )}
-              {(displayMode === 'both' || displayMode === 'english-only') && tocEnglish && (
-                <p className="text-sm text-gray-700 mt-2 leading-relaxed">
-                  {truncateText(tocEnglish.replace(/\[\d+\]/g, '').replace(/\n/g, ' ').trim(), 150, 80)}
-                </p>
-              )}
-              {(displayMode === 'both' || displayMode === 'arabic-only') && tocArabic && (
-                <p className={`font-taha text-sm lg:text-base text-gray-900 leading-tight ${displayMode === 'both' && (englishHeading || tocEnglish) ? 'mt-2' : ''}`} dir="rtl" style={{ lineHeight: '1.5' }}>
-                  {truncateText(tocArabic.replace(/[()]/g, ''), 150, 80)}
+              {arabicTitle && (
+                <p className="font-taha text-sm lg:text-base text-gray-900 leading-tight" dir="rtl" style={{ lineHeight: '1.5' }}>
+                  {truncateText(arabicTitle.replace(/[()]/g, '').replace(/\n/g, ' '), 150, 80)}
                 </p>
               )}
 
@@ -162,51 +127,10 @@ export default function ListViewItem({ item, contentType, displayMode = 'both', 
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </div>
-              {((item.paragraphs && item.paragraphs.length > 0) || arabicTitle || englishHeading) && (
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setIsExpanded(!isExpanded);
-                  }}
-                  className="size-10 rounded-full bg-gray-100 hover:bg-[#43896B] transition-all duration-300 flex items-center justify-center"
-                >
-                  <ChevronDown className={`w-6 h-6 text-gray-400 hover:text-white transition-all duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
-                </button>
-              )}
             </div>
           </div>
         </div>
       </div>
-
-      {isExpanded && ((item.paragraphs && item.paragraphs.length > 0) || item.translations || item.title) && (
-        <div className="border-t border-gray-100 px-8 py-6 bg-gray-50/50">
-          {expandedEnglish || expandedArabic ? (
-            <>
-              {expandedArabic && (
-                <div className={expandedEnglish ? "mt-4" : ""}>
-                  <div className="text-right">
-                    <p className="text-base font-taha leading-[2.5] text-gray-900 whitespace-pre-wrap" dir="rtl" style={{ fontSize: '1rem' }}>
-                      {formatTextWithFootnotes(expandedArabic, [], true, item.sermonNumber || 'main')}
-                    </p>
-                  </div>
-                </div>
-              )}
-              {expandedEnglish && (
-                <div className="bg-white rounded-lg p-4 border border-gray-200">
-                  <p className="text-base leading-relaxed text-gray-700 font-brill whitespace-pre-wrap">
-                    {formatTextWithFootnotes(expandedEnglish, [], false, item.sermonNumber || 'main')}
-                  </p>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="text-center py-4 text-gray-500">
-              No content available
-            </div>
-          )}
-        </div>
-      )}
     </Link>
   );
 }
