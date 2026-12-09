@@ -210,8 +210,7 @@ export default function QuranHadithContent() {
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', newPage.toString());
-    router.push(`${pathname}?${params.toString()}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const hasActiveFilters = appliedFilters.surah_name || appliedFilters.surah_number || appliedFilters.verse_translation || appliedFilters.verse_text || appliedFilters.startsWith_surah || appliedFilters.startsWith_verse || appliedFilters.language !== 'English';
@@ -427,6 +426,7 @@ export default function QuranHadithContent() {
                       currentPage={page}
                       totalPages={totalPages}
                       onPageChange={handlePageChange}
+                      scrollToTop={false}
                       loading={loading}
                     />
                   </div>
@@ -608,6 +608,7 @@ export default function QuranHadithContent() {
                     currentPage={page}
                     totalPages={totalPages}
                     onPageChange={handlePageChange}
+                    scrollToTop={false}
                     loading={loading}
                   />
                 </div>

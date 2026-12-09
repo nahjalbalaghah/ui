@@ -131,8 +131,7 @@ export default function ReligiousConceptsContent() {
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', newPage.toString());
-    router.push(`${pathname}?${params.toString()}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const hasActiveFilters = appliedFilters.word_arabic || appliedFilters.startsWith_arabic;
@@ -275,6 +274,7 @@ export default function ReligiousConceptsContent() {
                       currentPage={page}
                       totalPages={totalPages}
                       onPageChange={handlePageChange}
+                      scrollToTop={false}
                       loading={loading}
                     />
                   </div>
@@ -370,6 +370,7 @@ export default function ReligiousConceptsContent() {
                     currentPage={page}
                     totalPages={totalPages}
                     onPageChange={handlePageChange}
+                    scrollToTop={false}
                     loading={loading}
                   />
                 </div>
