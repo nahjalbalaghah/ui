@@ -383,6 +383,13 @@ const MissingPagePlaceholder: React.FC<{ pageNumber: number }> = ({ pageNumber }
 
 const ManuscriptViewer: React.FC<ManuscriptViewerProps> = ({ pages, bookName, currentPage: controlledPage, onPageChange, caption }) => {
   const [internalPage, setInternalPage] = useState(0);
+  // A new oration, letter or saying brings a new set of pages: start again from its first page
+  const pagesKey = pages.join('|');
+  const [prevPagesKey, setPrevPagesKey] = useState(pagesKey);
+  if (pagesKey !== prevPagesKey) {
+    setPrevPagesKey(pagesKey);
+    setInternalPage(0);
+  }
   const currentPage = Math.min(controlledPage ?? internalPage, Math.max(0, pages.length - 1));
   const setCurrentPage = (next: number | ((prev: number) => number)) => {
     const value = typeof next === 'function' ? next(currentPage) : next;
