@@ -132,8 +132,7 @@ export default function IndexTermsContent() {
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', newPage.toString());
-    router.push(`${pathname}?${params.toString()}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   const hasActiveFilters = appliedFilters.word_english || appliedFilters.startsWith_english;
@@ -273,6 +272,7 @@ export default function IndexTermsContent() {
                       currentPage={page}
                       totalPages={totalPages}
                       onPageChange={handlePageChange}
+                      scrollToTop={false}
                       loading={loading}
                     />
                   </div>
@@ -374,6 +374,7 @@ export default function IndexTermsContent() {
                     currentPage={page}
                     totalPages={totalPages}
                     onPageChange={handlePageChange}
+                    scrollToTop={false}
                     loading={loading}
                   />
                 </div>

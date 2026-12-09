@@ -9,6 +9,8 @@ interface PaginationProps {
   showRange?: boolean;
   className?: string;
   loading?: boolean;
+  /** Scroll the window to the top when the page changes. Defaults to true. */
+  scrollToTop?: boolean;
 }
 
 export default function Pagination({
@@ -17,7 +19,8 @@ export default function Pagination({
   onPageChange,
   showRange = true,
   className = '',
-  loading = false
+  loading = false,
+  scrollToTop = true
 }: PaginationProps) {
   const [isMobile, setIsMobile] = React.useState(false);
 
@@ -58,7 +61,9 @@ export default function Pagination({
 
   const handlePageChange = (page: number) => {
     if (loading || page < 1 || page > totalPages) return;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scrollToTop) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     onPageChange(page);
   };
 

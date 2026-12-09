@@ -91,8 +91,7 @@ export default function StaticIndexList({ category }: StaticIndexListProps) {
     const handlePageChange = (newPage: number) => {
         const params = new URLSearchParams(searchParams.toString());
         params.set('page', newPage.toString());
-        router.push(`${pathname}?${params.toString()}`);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        router.push(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
     const hasActiveFilters = searchQuery || startLetter;
@@ -170,6 +169,7 @@ export default function StaticIndexList({ category }: StaticIndexListProps) {
                                             currentPage={page}
                                             totalPages={totalPages}
                                             onPageChange={handlePageChange}
+                                            scrollToTop={false}
                                             loading={false}
                                         />
                                     </div>
@@ -257,6 +257,7 @@ export default function StaticIndexList({ category }: StaticIndexListProps) {
                                         currentPage={page}
                                         totalPages={totalPages}
                                         onPageChange={handlePageChange}
+                                        scrollToTop={false}
                                         loading={false}
                                     />
                                 </div>

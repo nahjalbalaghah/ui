@@ -87,9 +87,8 @@ export default function GlossaryContent() {
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('page', newPage.toString());
-    router.push(`${pathname}?${params.toString()}`);
+    router.push(`${pathname}?${params.toString()}`, { scroll: false });
     setExpandedId(null); // Reset expansion on page change
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const hasActiveFilters = !!appliedSearchWord;
@@ -181,6 +180,7 @@ export default function GlossaryContent() {
                       currentPage={page}
                       totalPages={totalPages}
                       onPageChange={handlePageChange}
+                      scrollToTop={false}
                       loading={loading}
                     />
                   </div>
@@ -272,6 +272,7 @@ export default function GlossaryContent() {
                     currentPage={page}
                     totalPages={totalPages}
                     onPageChange={handlePageChange}
+                    scrollToTop={false}
                     loading={loading}
                   />
                 </div>
