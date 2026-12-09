@@ -8,9 +8,11 @@ interface ModalProps {
   onClose: () => void;
   children: React.ReactNode;
   title: string;
+  // Tailwind max-width class for the dialog; defaults to the wide layout used on the contact page
+  maxWidthClassName?: string;
 }
 
-export default function Modal({ isOpen, onClose, children, title }: ModalProps) {
+export default function Modal({ isOpen, onClose, children, title, maxWidthClassName = 'max-w-6xl' }: ModalProps) {
   const backdropVariants: Variants = {
     hidden: { opacity: 0 },
     visible: { 
@@ -100,7 +102,7 @@ export default function Modal({ isOpen, onClose, children, title }: ModalProps) 
   return (
     <AnimatePresence mode="wait">
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-label={title}>
           <motion.div 
             className="absolute inset-0 bg-black/30 backdrop-blur-sm"
             variants={backdropVariants}
@@ -110,7 +112,7 @@ export default function Modal({ isOpen, onClose, children, title }: ModalProps) 
             onClick={onClose}
           />
           <motion.div 
-            className="relative bg-white rounded-2xl shadow-2xl max-w-6xl max-h-[90vh] w-full mx-4 overflow-hidden"
+            className={`relative bg-white rounded-2xl shadow-2xl ${maxWidthClassName} max-h-[90vh] w-full mx-4 overflow-hidden`}
             variants={modalVariants}
             initial="hidden"
             animate="visible"
@@ -133,6 +135,7 @@ export default function Modal({ isOpen, onClose, children, title }: ModalProps) 
               </motion.h3>
               <motion.button
                 onClick={onClose}
+                aria-label='Close'
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                 variants={closeButtonVariants}
                 initial="hidden"

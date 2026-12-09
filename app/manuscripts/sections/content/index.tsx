@@ -13,7 +13,7 @@ import {
   convertLibraryItemToManuscriptDetails,
   manuscriptMatchesLibrary,
 } from '@/api/manuscripts';
-import { STATIC_MANUSCRIPTS } from '@/data/static-manuscripts';
+import { STATIC_MANUSCRIPTS, type ManuscriptDetails } from '@/data/static-manuscripts';
 import { Loader2, BookOpen, GitCompare, Layout, Maximize2, X, Image as ImageIcon } from 'lucide-react';
 import ContentDescription from '@/app/components/content/content-description';
 import { Post, orationsApi, lettersApi, sayingsApi } from '@/api/posts';
@@ -464,17 +464,17 @@ const ManuscriptsContent = () => {
     return uniqueNumbers.map(num => ({ value: num, label: num }));
   }, [availableSections, comparisonNumbers.union, getSectionDisplayNumber, viewMode]);
 
-  const getCurrentLibraryDetails = () => {
-    if (selectedLibrary && selectedLibrary.library_items.length > 0) {
-      return convertLibraryItemToManuscriptDetails(selectedLibrary);
+  const getLibraryDetails = (lib: Library | null): ManuscriptDetails => {
+    if (lib && lib.library_items.length > 0) {
+      return convertLibraryItemToManuscriptDetails(lib);
     }
-    const name = selectedLibrary?.name?.toLowerCase() || '';
+    const name = lib?.name?.toLowerCase() || '';
     if (name.includes("mar'ashi") || name.includes("marashi")) return STATIC_MANUSCRIPTS.marashi;
     if (name.includes('shahrastan')) return STATIC_MANUSCRIPTS.shahrastani;
 
-    return selectedLibrary ? {
-      id: selectedLibrary.documentId,
-      name: selectedLibrary.name,
+    return lib ? {
+      id: lib.documentId,
+      name: lib.name,
       siglaEnglish: '', siglaArabic: '', library: '', city: '', country: '',
       date: '', catalogNumber: '', completeness: '', scribe: '', dimensions: '',
       originCity: '', features: '', permanentLink: '', orationSequence: '',
@@ -489,7 +489,9 @@ const ManuscriptsContent = () => {
     };
   };
 
-  const currentLibraryDetails = getCurrentLibraryDetails();
+  const currentLibraryDetails = getLibraryDetails(selectedLibrary);
+  const secondLibraryDetails = secondLibrary ? getLibraryDetails(secondLibrary) : null;
+  const thirdLibraryDetails = thirdLibrary ? getLibraryDetails(thirdLibrary) : null;
 
   if (isLoading) {
     return (
@@ -647,7 +649,7 @@ const ManuscriptsContent = () => {
                 <p className="text-gray-500">Manuscript images for <span className="font-medium">{selectedLibrary?.name || 'this library'}</span> are pending.</p>
               </div>
             ) : selectedManuscript && manuscriptPages.length > 0 ? (
-              <ManuscriptViewer pages={manuscriptPages} bookName={selectedManuscript.bookName || ''} />
+              <ManuscriptViewer pages={manuscriptPages} bookName={selectedManuscript.bookName || ''} details={selectedLibrary ? currentLibraryDetails : null} />
             ) : (
               <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center min-h-[400px] flex flex-col items-center justify-center">
                 <p className="text-gray-600">{selectedNumber ? `No manuscript for ${contentTypeLabel} ${selectedNumber} in this library.` : 'Select a number to compare.'}</p>
@@ -666,7 +668,7 @@ const ManuscriptsContent = () => {
                 <p className="text-gray-500">Manuscript images for <span className="font-medium">{secondLibrary?.name}</span> are pending.</p>
               </div>
             ) : secondManuscript && secondManuscriptPages.length > 0 ? (
-              <ManuscriptViewer pages={secondManuscriptPages} bookName={secondManuscript.bookName || ''} />
+              <ManuscriptViewer pages={secondManuscriptPages} bookName={secondManuscript.bookName || ''} details={secondLibraryDetails} />
             ) : (
               <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center min-h-[400px] flex flex-col items-center justify-center">
                 <p className="text-gray-600">{selectedNumber ? `No manuscript for ${contentTypeLabel} ${selectedNumber} in this library.` : 'Select a number to compare.'}</p>
@@ -686,7 +688,7 @@ const ManuscriptsContent = () => {
                   <p className="text-gray-500">Manuscript images for <span className="font-medium">{thirdLibrary?.name}</span> are pending.</p>
                 </div>
               ) : thirdManuscript && thirdManuscriptPages.length > 0 ? (
-                <ManuscriptViewer pages={thirdManuscriptPages} bookName={thirdManuscript.bookName || ''} />
+                <ManuscriptViewer pages={thirdManuscriptPages} bookName={thirdManuscript.bookName || ''} details={thirdLibraryDetails} />
               ) : (
                 <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center min-h-[400px] flex flex-col items-center justify-center">
                   <p className="text-gray-600">{selectedNumber ? `No manuscript for ${contentTypeLabel} ${selectedNumber} in this library.` : 'Select a number to compare.'}</p>
@@ -696,8 +698,8 @@ const ManuscriptsContent = () => {
           )}
         </div>
       ) : (
-        <div className={`grid grid-cols-1 ${viewMode === 'single' ? (selectedManuscript ? 'lg:grid-cols-3' : 'lg:grid-cols-1') : 'lg:grid-cols-2'} gap-6`}>
-          <div className={`${viewMode === 'single' && selectedManuscript ? 'lg:col-span-2' : ''}`}>
+        <div className={`grid grid-cols-1 ${viewMode === 'single' ? 'lg:grid-cols-1' : 'lg:grid-cols-2'} gap-6`}>
+          <div>
             {availableSections.length === 0 ? (
               <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center min-h-[400px] flex flex-col items-center justify-center">
                 <div className="mb-4"><svg className="w-16 h-16 text-gray-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg></div>
@@ -711,51 +713,14 @@ const ManuscriptsContent = () => {
                 currentPage={fullPageIndex}
                 onPageChange={handleFullPageChange}
                 caption={(fullManuscript.pages[fullPageIndex]?.sections || []).map(sectionLabel).join(', ')}
+                details={selectedLibrary ? currentLibraryDetails : null}
               />
             ) : selectedManuscript && manuscriptPages.length > 0 ? (
-              <ManuscriptViewer pages={manuscriptPages} bookName={selectedManuscript.bookName || ''} />
+              <ManuscriptViewer pages={manuscriptPages} bookName={selectedManuscript.bookName || ''} details={selectedLibrary ? currentLibraryDetails : null} />
             ) : (
               <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center min-h-[400px] flex flex-col items-center justify-center"><p className="text-gray-600">No manuscript available for this selection.</p></div>
             )}
           </div>
-
-          <div className="flex flex-col gap-6">
-            {viewMode === 'single' && selectedManuscript && (
-            <div className="sticky top-6">
-              <div className="bg-white rounded-2xl border border-gray-200 p-6">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Manuscript Details</h3>
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-sm font-medium text-gray-500">Current Library:</span>
-                  <span className="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-semibold">{currentLibraryDetails.name}</span>
-                </div>
-                <div className="space-y-4 text-sm">
-                  {(currentLibraryDetails.siglaEnglish || currentLibraryDetails.siglaArabic) && (
-                    <div>
-                      <span className="font-semibold text-gray-800 block mb-1">Sigla</span>
-                      <div className="flex gap-4">
-                        {currentLibraryDetails.siglaEnglish && <span>{currentLibraryDetails.siglaEnglish}</span>}
-                        {currentLibraryDetails.siglaArabic && <span className="font-taha" dir="rtl">{currentLibraryDetails.siglaArabic}</span>}
-                      </div>
-                    </div>
-                  )}
-                  {currentLibraryDetails.library && (<div><span className="font-semibold text-gray-800 block mb-1">Library</span><span className="text-gray-600">{currentLibraryDetails.library}</span></div>)}
-                  <div className="grid grid-cols-2 gap-4">
-                    {currentLibraryDetails.city && (<div><span className="font-semibold text-gray-800 block mb-1">City</span><span className="text-gray-600">{currentLibraryDetails.city}</span></div>)}
-                    {currentLibraryDetails.country && (<div><span className="font-semibold text-gray-800 block mb-1">Country</span><span className="text-gray-600">{currentLibraryDetails.country}</span></div>)}
-                  </div>
-                  {currentLibraryDetails.date && (<div><span className="font-semibold text-gray-800 block mb-1">Date (Hijri/Gregorian)</span><span className="text-gray-600">{currentLibraryDetails.date}</span></div>)}
-                  {currentLibraryDetails.catalogNumber && (<div><span className="font-semibold text-gray-800 block mb-1">Catalog no.</span><span className="text-gray-600">{currentLibraryDetails.catalogNumber}</span></div>)}
-                  {currentLibraryDetails.completeness && (<div><span className="font-semibold text-gray-800 block mb-1">Completeness</span><p className="text-gray-600 leading-relaxed text-xs">{currentLibraryDetails.completeness}</p></div>)}
-                  {currentLibraryDetails.scribe && currentLibraryDetails.scribe !== 'n/a' && (<div><span className="font-semibold text-gray-800 block mb-1">Scribe</span><span className="text-gray-600">{currentLibraryDetails.scribe}</span></div>)}
-                  {currentLibraryDetails.features && (<div><span className="font-semibold text-gray-800 block mb-1">Features</span><span className="text-gray-600">{currentLibraryDetails.features}</span></div>)}
-                  {currentLibraryDetails.permanentLink && (<div><span className="font-semibold text-gray-800 block mb-1">Permanent Link</span><a href="#" className="text-[#43896B] hover:underline">{currentLibraryDetails.permanentLink === 'create link' ? 'Link' : currentLibraryDetails.permanentLink}</a></div>)}
-                  {currentLibraryDetails.orationSequence && (<div><span className="font-semibold text-gray-800 block mb-1">Oration Sequence</span><span className="text-gray-600">{currentLibraryDetails.orationSequence}</span></div>)}
-                  {currentLibraryDetails.format && (<div><span className="font-semibold text-gray-800 block mb-1">Format</span><p className="text-gray-600 text-xs">{currentLibraryDetails.format}</p></div>)}
-                  {currentLibraryDetails.additionalInfo && (<div><span className="font-semibold text-gray-800 block mb-1">Additional Info</span><p className="text-gray-600 text-xs italic">{currentLibraryDetails.additionalInfo}</p></div>)}
-                </div>
-              </div>
-            </div>
-          )}
 
           {viewMode === 'reading' && (
             <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col h-full max-h-[800px]">
@@ -792,8 +757,6 @@ const ManuscriptsContent = () => {
               </div>
             </div>
           )}
-
-          </div>
         </div>
       )}
     </div>
