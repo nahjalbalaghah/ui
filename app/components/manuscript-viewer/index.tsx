@@ -1,6 +1,10 @@
 'use client';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ZoomIn, ZoomOut, Maximize2, Minimize2, ChevronLeft, ChevronRight, Grid3x3, Image as ImageIcon, Loader2, RotateCcw } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { ZoomIn, ZoomOut, Maximize2, Minimize2, ChevronLeft, ChevronRight, Grid3x3, Image as ImageIcon, Loader2, RotateCcw, Info } from 'lucide-react';
+import Modal from '@/app/components/modal';
+import ManuscriptDetailsContent from '@/app/components/manuscript-details';
+import type { ManuscriptDetails } from '@/data/static-manuscripts';
 
 type ViewMode = 'single' | 'gallery';
 
@@ -12,6 +16,8 @@ interface ManuscriptViewerProps {
   onPageChange?: (page: number) => void;
   // Shown under the page counter, e.g. which sections are on the current page
   caption?: string;
+  // When given, a Details button in the toolbar opens these in a popup
+  details?: ManuscriptDetails | null;
 }
 
 type ZoomPanHandle = {
@@ -381,7 +387,7 @@ const MissingPagePlaceholder: React.FC<{ pageNumber: number }> = ({ pageNumber }
   </div>
 );
 
-const ManuscriptViewer: React.FC<ManuscriptViewerProps> = ({ pages, bookName, currentPage: controlledPage, onPageChange, caption }) => {
+const ManuscriptViewer: React.FC<ManuscriptViewerProps> = ({ pages, bookName, currentPage: controlledPage, onPageChange, caption, details }) => {
   const [internalPage, setInternalPage] = useState(0);
   // A new oration, letter or saying brings a new set of pages: start again from its first page
   const pagesKey = pages.join('|');
@@ -402,6 +408,13 @@ const ManuscriptViewer: React.FC<ManuscriptViewerProps> = ({ pages, bookName, cu
   const [zoom, setZoom] = useState(100);
   const [isImageLoading, setIsImageLoading] = useState(false);
   const zoomPanRef = useRef<ZoomPanHandle | null>(null);
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  // Mount the popup only after first use, so nothing is portalled during server render/hydration
+  const [hasOpenedDetails, setHasOpenedDetails] = useState(false);
+  const openDetails = () => {
+    setHasOpenedDetails(true);
+    setIsDetailsOpen(true);
+  };
 
   const handlePrevPage = () => {
     setCurrentPage((prev) => Math.max(0, prev - 1));
@@ -428,13 +441,16 @@ const ManuscriptViewer: React.FC<ManuscriptViewerProps> = ({ pages, bookName, cu
   };
 
   useEffect(() => {
-    if (!isExpanded) return;
+    if (!isExpanded && !isDetailsOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsExpanded(false);
+      if (e.key !== 'Escape') return;
+      // Close the details popup first; a second Esc leaves full screen
+      if (isDetailsOpen) setIsDetailsOpen(false);
+      else setIsExpanded(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isExpanded]);
+  }, [isExpanded, isDetailsOpen]);
 
   const toggleViewMode = () => {
     setViewMode((prev) => prev === 'single' ? 'gallery' : 'single');
@@ -500,6 +516,18 @@ const ManuscriptViewer: React.FC<ManuscriptViewerProps> = ({ pages, bookName, cu
             </button>
           </div>
           <div className="flex items-center gap-2">
+            {details && (
+              <button
+                onClick={openDetails}
+                className="cursor-pointer flex items-center gap-1.5 px-3 py-2 hover:bg-white rounded-lg transition-colors text-sm font-medium text-gray-700"
+                aria-label="Manuscript details"
+                aria-haspopup="dialog"
+                title="Manuscript details"
+              >
+                <Info className="w-5 h-5" />
+                <span className="hidden sm:inline">Details</span>
+              </button>
+            )}
             <button
               onClick={toggleViewMode}
               className={`cursor-pointer p-2 rounded-lg transition-colors ${viewMode === 'gallery' ? 'bg-[#43896B] text-white' : 'hover:bg-white text-gray-700'
@@ -658,6 +686,19 @@ const ManuscriptViewer: React.FC<ManuscriptViewerProps> = ({ pages, bookName, cu
           </div>
         )}
       </div>
+
+      {/* Portal to <body> so the popup isn't positioned inside the (transformed) full-screen viewer */}
+      {details && hasOpenedDetails && createPortal(
+        <Modal
+          isOpen={isDetailsOpen}
+          onClose={() => setIsDetailsOpen(false)}
+          title="Manuscript Details"
+          maxWidthClassName="max-w-lg"
+        >
+          <ManuscriptDetailsContent details={details} />
+        </Modal>,
+        document.body
+      )}
     </>
   );
 };
