@@ -1,20 +1,93 @@
-name: Deploy to GitHub Pages
+name: Deploy Nahj al-Balagha UI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Next.js
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.2.2
         with:
-          node-version: '20'
-      - run: npm ci
-      - run: npm run build
-      - uses: peaceiris/actions-gh-pages@v3
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./out
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            set -e
+
+            echo "========================================"
+            echo "Deploying Nahj al-Balagha UI"
+            echo "========================================"
+
+            echo "Server:"
+            hostname
+
+            echo "Deployment user:"
+            whoami
+
+            echo "Checking nahjui user..."
+            id nahjui
+
+            sudo -u nahjui -H bash -lc '
+              set -e
+
+              source ~/.nvm/nvm.sh
+              nvm use 22
+
+              cd /home/nahjui/app
+
+              echo "Pulling latest code..."
+              git fetch origin
+              git reset --hard origin/main
+
+              echo "Installing dependencies..."
+              npm ci
+
+              echo "Building Next.js..."
+              npm run build
+            '
+
+            echo "Restarting Next.js..."
+            sudo -n systemctl restart nahj-ui
+
+            for i in {1..30}; do
+              if sudo ss -lntp | grep -q ':3000'; then
+                echo "Next.js is listening on port 3000"
+                break
+              fi
+
+              echo "Waiting... ($i/30)"
+              sleep 2
+            done
+
+            echo "Checking Next.js service..."
+            sudo -n systemctl is-active --quiet nahj-ui
+
+            for i in {1..15}; do
+              if curl -fsS http://127.0.0.1:3000/ > /dev/null; then
+                echo "Next.js is responding"
+                break
+              fi
+
+              echo "Waiting for HTTP response... ($i/15)"
+              sleep 2
+            done
+
+            echo "Testing Next.js..."
+            curl -f http://127.0.0.1:3000/ > /dev/null
+
+            echo "========================================"
+            echo "Deployment successful"
+            echo "========================================"
