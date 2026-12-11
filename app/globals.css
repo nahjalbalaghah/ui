@@ -9520,26 +9520,13 @@ h6 {
   }
 }
 
-/* -- Action buttons row -------------------------------- */
+/* -- Action buttons row --------------------------------
+   The buttons wrap rather than scroll sideways: a sideways-scrolling row also clips its contents
+   vertically, which trapped the "Go to #" list inside a small scroll box */
 .content-details__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-  margin-left: -1rem;
-  padding-left: 1rem;
-  margin-right: -1rem;
-  padding-right: 1rem;
-}
-
-@media (min-width: 640px) {
-  .content-details__actions {
-    margin-left: 0;
-    padding-left: 0;
-    margin-right: 0;
-    padding-right: 0;
-    flex-wrap: wrap;
-  }
 }
 
 .content-details__action-btn {
