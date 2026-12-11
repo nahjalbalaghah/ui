@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SlidersHorizontal, Search, Hash } from 'lucide-react';
@@ -9,6 +9,7 @@ import { postsApi, type Post, type ApiResponse, type Edition } from '@/api/posts
 
 import { normalizeTextForSearch } from '@/app/utils/text-formatting';
 import { getPreference, setPreference, parseDisplayMode, type DisplayMode } from '@/app/utils/preferences';
+import { editionInfo } from '@/app/utils/editions';
 import { Input } from '@/app/components/ui';
 
 interface ContentPageConfig {
@@ -71,6 +72,9 @@ function ContentPageContent({ config }: ContentPageProps) {
   const [goToValue, setGoToValue] = useState('');
   const [content, setContent] = useState<Post[]>([]);
   const [allContent, setAllContent] = useState<Post[]>([]);
+  // The edition the last load found none of these in (one still being added): a message, not an
+  // error. Kept as the edition, so the message only ever names the edition that was looked at.
+  const [emptyEdition, setEmptyEdition] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -173,16 +177,17 @@ function ContentPageContent({ config }: ContentPageProps) {
   };
 
   // Helper function to fetch all content with pagination handling
-  const fetchAllContent = async (): Promise<Post[]> => {
+  const fetchAllContent = async (edition = selectedEdition): Promise<Post[]> => {
     const batchSize = 100; // Strapi typically limits to 100 per request
     let currentPage = 1;
     let hasMore = true;
     const allData: Post[] = [];
 
     while (hasMore) {
-      const response = await config.api.getContent(currentPage, batchSize, selectedEdition);
-      if (!response || !response.data) {
-        break;
+      const response = await config.api.getContent(currentPage, batchSize, edition);
+      // A missing response is an error; an empty one is an edition with none of these yet
+      if (!response || !Array.isArray(response.data)) {
+        throw new Error('Invalid response format from API');
       }
 
       const filteredData = response.data.filter(item => item.heading);
@@ -197,7 +202,25 @@ function ContentPageContent({ config }: ContentPageProps) {
     return allData;
   };
 
-  const loadContent = async (page = 1, search = '', updateUrl = true, append = false, forceFullLoad = false) => {
+  // A load of a new list supersedes any still under way: their responses are dropped when they
+  // arrive. So a slow one (another edition's, or the list from before Back) can't replace the list
+  // asked for since, say its edition is empty, or change the address back. Loading the next page of
+  // a list doesn't supersede the list it adds to.
+  const loadSeq = useRef(0);
+
+  // The edition and sort are passed in where they are being set in the same step (Back and
+  // Forward), since this render's state still holds the previous ones
+  const loadContent = async (
+    page = 1,
+    search = '',
+    updateUrl = true,
+    append = false,
+    forceFullLoad = false,
+    edition = selectedEdition,
+    sort = sortBy
+  ) => {
+    const seq = append ? loadSeq.current : ++loadSeq.current;
+    const superseded = () => seq !== loadSeq.current;
     try {
       if (!append) {
         if (content.length > 0 && !forceFullLoad) {
@@ -214,11 +237,10 @@ function ContentPageContent({ config }: ContentPageProps) {
       let response;
       let allData: Post[] = [];
 
-      if (sortBy && sortBy !== 'relevance' && !search) {
-        allData = await fetchAllContent();
-        if (allData.length === 0) {
-          throw new Error('Invalid response format from API');
-        }
+      if (sort && sort !== 'relevance' && !search) {
+        allData = await fetchAllContent(edition);
+        if (superseded()) return;
+        setEmptyEdition(allData.length === 0 ? edition : null);
 
         const getDisplayNumber = (sermonNumber: string | null) => {
           if (!sermonNumber) return 0;
@@ -227,7 +249,7 @@ function ContentPageContent({ config }: ContentPageProps) {
         };
 
         allData.sort((a, b) => {
-          switch (sortBy) {
+          switch (sort) {
             case 'sermon-asc':
               return getDisplayNumber(a.sermonNumber) - getDisplayNumber(b.sermonNumber);
             case 'sermon-desc':
@@ -259,17 +281,15 @@ function ContentPageContent({ config }: ContentPageProps) {
 
       } else if (search) {
         // Search mode: fetch all data and apply client-side filtering
-        const fetchedData = await fetchAllContent();
-
-        if (fetchedData.length === 0) {
-          throw new Error('Invalid response format from API');
-        }
+        const fetchedData = await fetchAllContent(edition);
+        if (superseded()) return;
+        setEmptyEdition(fetchedData.length === 0 ? edition : null);
 
         // Apply client-side search filter (includes translations.text)
         let searchResults = clientSideSearchFilter(fetchedData, search);
 
         // Sort if sortBy is active
-        if (sortBy && sortBy !== 'relevance') {
+        if (sort && sort !== 'relevance') {
           const getDisplayNumber = (sermonNumber: string | null) => {
             if (!sermonNumber) return 0;
             const parts = sermonNumber.split('.');
@@ -277,7 +297,7 @@ function ContentPageContent({ config }: ContentPageProps) {
           };
 
           searchResults.sort((a, b) => {
-            switch (sortBy) {
+            switch (sort) {
               case 'sermon-asc':
                 return getDisplayNumber(a.sermonNumber) - getDisplayNumber(b.sermonNumber);
               case 'sermon-desc':
@@ -312,7 +332,8 @@ function ContentPageContent({ config }: ContentPageProps) {
 
       } else {
         // Normal mode: server-side pagination
-        response = await config.api.getContent(page, 15, selectedEdition);
+        response = await config.api.getContent(page, 15, edition);
+        if (superseded()) return;
 
         if (!response || !response.data) {
           throw new Error('Invalid response format from API');
@@ -324,6 +345,7 @@ function ContentPageContent({ config }: ContentPageProps) {
           setContent(prevContent => [...prevContent, ...filteredData]);
         } else {
           setContent(filteredData);
+          setEmptyEdition((response.meta?.pagination?.total ?? filteredData.length) === 0 ? edition : null);
         }
 
         setCurrentPage(page);
@@ -334,9 +356,11 @@ function ContentPageContent({ config }: ContentPageProps) {
 
       // Update URL after state updates
       if (updateUrl && !append) {
-        updateUrlParams(page, search, sortBy, selectedEdition, displayMode);
+        updateUrlParams(page, search, sort, edition, displayMode);
       }
     } catch (err) {
+      // A superseded load's failure doesn't replace the list that took its place
+      if (superseded()) return;
       let errorMessage = 'An unexpected error occurred';
 
       if (err instanceof Error) {
@@ -356,8 +380,10 @@ function ContentPageContent({ config }: ContentPageProps) {
         setContent([]);
       }
     } finally {
-      // Smooth transition timing
+      // Smooth transition timing. Left to the load that superseded this one (if any), which is
+      // still under way.
       setTimeout(() => {
+        if (superseded()) return;
         setLoading(false);
         setIsTransitioning(false);
         setIsInfiniteLoading(false);
@@ -404,8 +430,9 @@ function ContentPageContent({ config }: ContentPageProps) {
       setDisplayMode(urlDisplay);
       setCurrentPage(urlPage);
 
-      // Load content with URL parameters
-      loadContent(urlPage, urlSearch, false, false).finally(() => {
+      // Load content with URL parameters (the edition and sort too: the state set above isn't
+      // visible to this render's loadContent)
+      loadContent(urlPage, urlSearch, false, false, false, urlEdition, urlSort).finally(() => {
         setIsRestoringState(false);
       });
     }
@@ -741,29 +768,35 @@ function ContentPageContent({ config }: ContentPageProps) {
             </div>
           )}
 
-          <ContentListing
-            content={content}
-            onPageChange={handlePageChange}
-            onLoadMore={handleLoadMore}
-            loading={loading || minLoadingTime}
-            total={total}
-            currentPage={currentPage}
-            totalPages={totalPages}
-            title={config.title}
-            contentType={config.contentType}
-            hasNextPage={hasNextPage}
-            isInfiniteLoading={isInfiniteLoading}
-            isTransitioning={isTransitioning}
-            displayMode={effectiveDisplayMode}
-            listingParams={{
-              page: currentPage > 1 ? currentPage.toString() : '',
-              search: appliedSearchTerm,
-              sort: sortBy,
-              edition: selectedEdition,
-              display: effectiveDisplayMode
-            }}
-            showTopPagination={true}
-          />
+          {emptyEdition === selectedEdition && !loading && !minLoadingTime ? (
+            <p className="content-page__empty">
+              No {config.contentType} in the {editionInfo(selectedEdition).name} edition yet.
+            </p>
+          ) : (
+            <ContentListing
+              content={content}
+              onPageChange={handlePageChange}
+              onLoadMore={handleLoadMore}
+              loading={loading || minLoadingTime}
+              total={total}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              title={config.title}
+              contentType={config.contentType}
+              hasNextPage={hasNextPage}
+              isInfiniteLoading={isInfiniteLoading}
+              isTransitioning={isTransitioning}
+              displayMode={effectiveDisplayMode}
+              listingParams={{
+                page: currentPage > 1 ? currentPage.toString() : '',
+                search: appliedSearchTerm,
+                sort: sortBy,
+                edition: selectedEdition,
+                display: effectiveDisplayMode
+              }}
+              showTopPagination={true}
+            />
+          )}
         </div>
       </div>
     </div>

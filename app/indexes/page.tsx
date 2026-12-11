@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Languages, Bookmark, Scale, ArrowRight, BookOpen, BookA, Search } from 'lucide-react';
 import Link from 'next/link';
+import Flourish from '@/app/components/flourish';
 
 export default function IndexesPage() {
   const [isVisible, setIsVisible] = useState(false);
@@ -51,7 +52,8 @@ export default function IndexesPage() {
   return (
     <div className="indexes-page">
       {/* Hero Section */}
-      <section className="indexes-page__hero">
+      <section className="indexes-page__hero flourish-host">
+        <Flourish left="f285r" right="f284v" />
         <div className="indexes-page__hero-inner">
           {/* Icon */}
           <div

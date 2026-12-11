@@ -31,7 +31,6 @@ export default function Page() {
   return (
     <div className="about-page">
       <section className="about-us-hero">
-        <div className="about-us-hero__bg-pattern bg-pattern-cross" />
         <div className="about-us-hero__container">
           <div className="about-us-hero__header">
             <p className="about-us-hero__subtitle">Our Mission &amp; Team</p>
@@ -176,7 +175,7 @@ export default function Page() {
             rel="noopener noreferrer"
             className="about-prose__link"
           >
-            https://shiaresearch.ca/
+            https://<wbr />shiaresearch.ca/
           </a>
           )
         </strong>

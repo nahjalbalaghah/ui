@@ -6,6 +6,7 @@ import { Button, Input } from '@/app/components/ui';
 import { useTextRefHighlight } from '@/app/hooks/useTextRefHighlight';
 import { ManuscriptComparisonModal } from '@/app/components/manuscripts';
 import Link from 'next/link';
+import Flourish from '@/app/components/flourish';
 
 function RadisContent() {
   const [radisIntroductions, setRadisIntroductions] = useState<RadisIntroduction[]>([]);
@@ -154,12 +155,9 @@ function RadisContent() {
   return (
     <div className="static-page">
       {/* Hero Section */}
-      <div className="static-page__hero">
-        {/* Decorative corners */}
-        <div className="static-page__hero-corner static-page__hero-corner--tl" />
-        <div className="static-page__hero-corner static-page__hero-corner--tr" />
-        <div className="static-page__hero-corner static-page__hero-corner--bl" />
-        <div className="static-page__hero-corner static-page__hero-corner--br" />
+      <div className="static-page__hero flourish-host">
+        {/* The illuminated opening near the start of the Qurʾān Ibn al-Bawwāb copied, as the book lies open */}
+        <Flourish left="f9r" right="f8v" className="flourish--on-green" />
 
         <div className="static-page__hero-inner">
           {/* Arabic Title */}
@@ -179,8 +177,9 @@ function RadisContent() {
           </h1>
 
           <p className="static-page__subtitle static-page__subtitle--white">
-            The enlightening introduction by al-Sharīf al-Raḍī, compiler of Nahj al-Balaghah,
-            explaining his methodology and the profound wisdom contained within.
+            The enlightening introduction by <span className="whitespace-nowrap">al-Sharīf al-Raḍī</span>, compiler
+            of <span className="whitespace-nowrap">Nahj al-Balaghah</span>, explaining his methodology and the
+            profound wisdom contained within.
           </p>
         </div>
       </div>

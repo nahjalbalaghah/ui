@@ -6,10 +6,12 @@ import { type Post, type Footnote, type Edition } from '@/api/orations';
 import { postsApi } from '@/api/posts';
 import { glossaryEntriesApi } from '@/api/glossary-entries';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { formatTextWithFootnotes, isArabicText, normalizeArabic } from '@/app/utils/text-formatting';
+import { formatTextWithFootnotes, isArabicText } from '@/app/utils/text-formatting';
+import { findMatches, normalizeQuery } from '@/app/utils/search';
 import { extractReferences, replaceReferencesWithSuperscripts } from '@/app/utils';
 import { Select } from '@/app/components/ui';
 import { getPreference, setPreference, parseDisplayMode } from '@/app/utils/preferences';
+import { ParagraphNoteButton, ParagraphNotes } from '@/app/components/notes/notes-ui';
 
 interface ContentDescriptionProps {
   content: Post;
@@ -17,6 +19,131 @@ interface ContentDescriptionProps {
   highlightRef?: string | null;
   englishWord?: string | null;
   arabicWord?: string | null;
+}
+
+// A long smooth scroll is the kind of motion "reduce motion" asks to avoid: then the page jumps
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+
+// An ending index words give in brackets: "column(s)", "child(ren)"
+const OPTIONAL_ENDING = /(\p{L})\((\p{L}+)\)/gu;
+// A leading article the text may not have: names are indexed as "al-ʿAbbās ibn Mirdās al-Sulamī"
+// where the text reads "ʿAbbās ibn Mirdās al-Sulamī", and "the Prophet" may be "his Prophet"
+const LEADING_ARTICLE = /^(?:al[-\s']+|the\s+)/i;
+
+/** A form of a linked word to look for in the text */
+interface WordForm {
+  text: string;
+  /**
+   * Another name for the word, found only as a word of its own: "the Prophet" is not "the prophets",
+   * nor النبي the start of النبيين. Other forms are found as search finds them, at the start of a
+   * longer word too ("fear" in "fearing").
+   */
+  whole?: boolean;
+}
+
+// A letter, or a mark that goes with one; not the ʿayn and hamza signs, which search reads as apostrophes
+const isLetter = (ch: string | undefined) => !!ch && /[\p{L}\p{M}]/u.test(ch) && !/[\u02BB\u02BC\u02BE\u02BF]/u.test(ch);
+
+/** Where a form of the word is in a text, as [start, end) in the text as written */
+function findForm(text: string, form: WordForm): [number, number][] {
+  const found = findMatches(text, form.text);
+  if (!form.whole) return found;
+  // A word of its own: no letter follows it, nor (but for the article and particles an Arabic word
+  // has joined to it) comes before it
+  const arabic = isArabicText(form.text);
+  return found.filter(([start, end]) => !isLetter(text[end]) && (arabic || !isLetter(text[start - 1])));
+}
+
+/**
+ * The forms of a linked word to look for in the text, most exact first: those of the word as linked
+ * (`phrase`), and after them the words it lists and the other names it gives in brackets (`forms` has
+ * them all). Search links with the words as the text has them. Index pages link with the index word as
+ * written, which may give an ending in brackets ("column(s)"), list several words ("complain,
+ * complaint"), add a note in brackets ("covenant (Ar. ʿahd)", "(The) Book", "كتاب الجمل (للواقديّ)") or
+ * put the main word first ("God, mercy of").
+ */
+function wordForms(word: string): { phrase: WordForm[]; forms: WordForm[] } {
+  // Notes in brackets are left out. A note after a word glosses it or gives another name for it
+  // ("Kirman (or Kerman)"), and is tried last; one that opens the word or an item of its list
+  // ("(The) Book", "God, (no) attributes of") is only left out.
+  const glosses: string[] = [];
+  const bare = word
+    .replace(/(?:^|\s+)\(([^)]*)\)/g, (_, note: string, offset: number, whole: string) => {
+      if (/[^,،]$/.test(whole.slice(0, offset))) {
+        glosses.push(...note.replace(/^(?:Ar\.|sing\.|Latin:|or\b|by\b)\s*/i, '').split(/[,،]/).map((gloss) => gloss.trim()));
+      }
+      return ' ';
+    })
+    .replace(/\s+/g, ' ')
+    .replace(/ (?=[,،])/g, '')
+    .trim();
+  const [head = '', ...rest] = bare.split(/[,،]/).map((part) => part.trim()).filter(Boolean);
+  // "God, mercy of" is the mercy of God; "Camel, the Battle of" the Battle of the Camel
+  const under = rest.filter((part) => /\s(?:of|to)$/i.test(part));
+  const phrase = [word, bare, ...under.flatMap((part) => [`${part} ${head}`, `${part} the ${head}`])];
+
+  // Then the words of the list on their own. Those under a heading are looked for without it, as
+  // "God" is in too many paragraphs to say where "God, mercy of" is. A list headed by a name gives
+  // other names for it, and is tried from the first ("Muḥammad, the Prophet, …"); the rest of it, and
+  // a list of common words, from the longest, the most particular ("virtuous" before "good", which
+  // the text has in other senses too). A word that search finds in another of the list comes after it
+  // ("Badr" after "Battle of Badr", "martyr" after "martyrdom"), so that the longer is marked whole.
+  const isName = (item: string) =>
+    isArabicText(item) || /^[\u02BB\u02BC\u02BE\u02BF]?\p{Lu}/u.test(item.replace(LEADING_ARTICLE, ''));
+  const longestFirst = (list: string[]) => [...list].sort((a, b) => b.length - a.length);
+  const items = under.length
+    ? longestFirst(under.map((part) => part.replace(/\s+(?:of|to)$/i, '')))
+    : isName(head) ? [head, ...longestFirst(rest)] : longestFirst([head, ...rest]);
+  const foundIn = (item: string, other: string) =>
+    normalizeQuery(item) !== normalizeQuery(other) &&
+    findMatches(item.replace(OPTIONAL_ENDING, '$1$2'), other.replace(OPTIONAL_ENDING, '$1')).length > 0;
+  const ordered: string[] = [];
+  for (const item of items) {
+    const at = ordered.findIndex((other) => foundIn(item, other));
+    ordered.splice(at === -1 ? ordered.length : at, 0, item);
+  }
+  // Another name for the word, in the list or a gloss, is found only as a word of its own: a name
+  // that isn't a form of the first ("the Prophet" for "Muḥammad", but not "Kufan" for "Kufa", whose
+  // "Kufans" is a form of it too)
+  const stem = (item: string) =>
+    normalizeQuery(item.replace(OPTIONAL_ENDING, '$1').replace(LEADING_ARTICLE, '')).replace(/^ال/, '');
+  const sameWord = (a: string, b: string) => {
+    const [x, y] = [stem(a), stem(b)];
+    return !!x && !!y && (x.includes(y) || y.includes(x) || x.slice(0, 3) === y.slice(0, 3));
+  };
+  const whole = (item: string) => isName(item) && !sameWord(item, head);
+
+  // Each with its ending and without, and "mercy of God" also as "God's mercy"
+  const spellings = (form: string) => {
+    const possessive = form.match(/^(?:the\s+)?([^,،]+?)\s+of\s+([^,،]+)$/i);
+    return (possessive ? [form, `${possessive[2]}’s ${possessive[1]}`] : [form])
+      .flatMap((f) => [f.replace(OPTIONAL_ENDING, '$1$2'), f.replace(OPTIONAL_ENDING, '$1')]);
+  };
+  const spelled = (texts: string[], how: (text: string) => WordForm['whole']) =>
+    texts.flatMap((text) => spellings(text).map((form): WordForm => ({ text: form, whole: how(text) })));
+  const linked = spelled(phrase, () => undefined);
+  const listed = spelled(ordered, whole);
+  const glossed = spelled(glosses.filter(Boolean), whole);
+  // The forms as written come before those without their article, and the glosses after them all
+  const withoutArticle = (form: WordForm) => ({ ...form, text: form.text.replace(LEADING_ARTICLE, '') });
+  // Forms that search would read the same way are looked for once
+  const unique = (forms: WordForm[]) => {
+    const seen = new Set<string>();
+    return forms.filter(({ text }) => {
+      const key = normalizeQuery(text);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  return {
+    phrase: unique([...linked, ...linked.map(withoutArticle)]),
+    forms: unique([
+      ...linked, ...listed, ...linked.map(withoutArticle), ...listed.map(withoutArticle),
+      ...glossed, ...glossed.map(withoutArticle),
+    ]),
+  };
 }
 
 const ContentDescription = ({ content, contentType, highlightRef, englishWord, arabicWord }: ContentDescriptionProps) => {
@@ -150,7 +277,14 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
   // Handle highlighting when component mounts or highlightRef changes
   useEffect(() => {
     if (highlightRef) {
-      setHighlightedParagraphNumber(highlightRef);
+      const ownNumber = (content.sermonNumber || '').trim();
+      // The text's own number (a search hit in its main text, say) stands for the main text, not
+      // for every paragraph numbered under it
+      const wholeText = !!ownNumber && highlightRef.trim() === ownNumber;
+      const wordToHighlight = englishWord || arabicWord;
+      // A word linked to the whole text may be in one of its paragraphs instead: which block lights
+      // up is settled once the word has been found
+      if (!(wholeText && wordToHighlight)) setHighlightedParagraphNumber(highlightRef);
 
       // Give DOM time to render and then scroll to it
       const timer = setTimeout(() => {
@@ -173,93 +307,105 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
         }
 
         let element: Element | null = null;
-        for (const candidate of candidates) {
-          element = document.querySelector(`[data-text-ref="${candidate}"]`);
-          if (element) break;
-        }
-
-        // If no exact match, try to find a partial match (paragraph that contains this ref)
-        if (!element) {
-          // Try matching with sermon number prefix
-          const allTextRefElements = document.querySelectorAll('[data-text-ref]');
-          for (const el of allTextRefElements) {
-            const refValue = el.getAttribute('data-text-ref');
-            if (
-              refValue &&
-              (candidates.includes(refValue) ||
-                candidates.some((c) => refValue === c || refValue.startsWith(c + '.') || c.startsWith(refValue + '.')))
-            ) {
-              element = el;
-              break;
-            }
+        if (wholeText) {
+          element = document.querySelector('.content-desc__main-block');
+        } else {
+          for (const candidate of candidates) {
+            element = document.querySelector(`[data-text-ref="${candidate}"]`);
+            if (element) break;
           }
-        }
 
-        const wordToHighlight = englishWord || arabicWord;
-        // Transliterated names are often passed with a leading definite article
-        // ("al-") that isn't always present verbatim in the source text, e.g.
-        // "al-ʿAbbās ibn Mirdās al-Sulamī" vs. text reading "ʿAbbās ibn Mirdās al-Sulamī".
-        const wordVariants = wordToHighlight
-          ? Array.from(new Set([wordToHighlight, wordToHighlight.replace(/^al[-\s']+/i, '')]))
-          : [];
-        let matchedInParagraph = false;
-
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-          // Add highlight class
-          element.classList.add('highlight-text-ref');
-
-          // If we have a word to highlight, do that too
-          if (wordVariants.length > 0) {
-            // Find the text container within this element
-            // Look for the paragraph with font-brill class (English) or font-taha class (Arabic)
-            const textElement = englishWord
-              ? element.querySelector('.content-desc__english-text, .font-brill')
-              : element.querySelector('.content-desc__arabic-line, .font-taha');
-            if (textElement) {
-              matchedInParagraph = wordVariants.some((variant) => highlightWordInParagraph(textElement, variant));
-            }
-            if (!matchedInParagraph) {
-              // Try to find any text container
-              const anyTextElement = element.querySelector('p');
-              if (anyTextElement) {
-                matchedInParagraph = wordVariants.some((variant) => highlightWordInParagraph(anyTextElement, variant));
+          // If no exact match, try to find a partial match (paragraph that contains this ref)
+          if (!element) {
+            // Try matching with sermon number prefix
+            const allTextRefElements = document.querySelectorAll('[data-text-ref]');
+            for (const el of allTextRefElements) {
+              const refValue = el.getAttribute('data-text-ref');
+              if (
+                refValue &&
+                (candidates.includes(refValue) ||
+                  candidates.some((c) => refValue === c || refValue.startsWith(c + '.') || c.startsWith(refValue + '.')))
+              ) {
+                element = el;
+                break;
               }
             }
           }
         }
 
+        const { phrase, forms: wordVariants } = wordToHighlight ? wordForms(wordToHighlight) : { phrase: [], forms: [] };
+        const isArabicMatch = !englishWord && !!arabicWord;
+        // The text in the word's language: every line of it (font-brill / font-taha are the footnotes')
+        const textSelector = isArabicMatch ? '.content-desc__arabic-line, .font-taha' : '.content-desc__english-text, .font-brill';
+        // Marks the word wherever it is in a block's text, its first form found there; returns the
+        // first mark. The lines are read as one text, as search reads them, so a phrase found across
+        // a line break of the Arabic is marked too.
+        const markWord = (block: Element): HTMLElement | null => {
+          const textElements = Array.from(block.querySelectorAll(textSelector));
+          for (const variant of wordVariants) {
+            const mark = highlightWordInParagraph(textElements, variant);
+            if (mark) return mark;
+          }
+          return null;
+        };
+
+        let block = element;
+        let mark = element && wordVariants.length > 0 ? markWord(element) : null;
+        // A word linked to the whole text may be in one of its paragraphs rather than the main text
+        if (wholeText && wordVariants.length > 0 && !mark) {
+          for (const paragraph of document.querySelectorAll('.content-desc__paragraph')) {
+            mark = markWord(paragraph);
+            if (mark) {
+              block = paragraph;
+              break;
+            }
+          }
+        }
+        if (wholeText && wordToHighlight) {
+          setHighlightedParagraphNumber(block?.getAttribute('data-text-ref') || highlightRef);
+        }
+
+        if (block) {
+          block.classList.add('highlight-text-ref');
+          // To the match itself, as a main text can run to several screens
+          (mark || block).scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+        }
+
         // If the word isn't part of the paragraph text itself, it may only appear
         // inside a footnote (e.g. a name explained in a footnote) - scroll/highlight that instead.
-        if (wordVariants.length > 0 && !matchedInParagraph) {
-          const isArabicMatch = !!arabicWord;
-          const targets = wordVariants.map((variant) => (isArabicMatch ? normalizeArabic(variant) : variant.toLowerCase()));
-
-          const matchingFootnote = allFootnotes.find((fn) => {
+        // Not when the reader has hidden the word's language: then there is nothing to mark, and
+        // the paragraph is the right place.
+        const languageShown = !!document.querySelector(isArabicMatch ? '.content-desc__arabic-line' : '.content-desc__english-text');
+        if (wordVariants.length > 0 && !mark && languageShown) {
+          const footnotes = allFootnotes.filter((fn) => {
             const footnoteSection = fn.section?.replace(/^"|"$/g, '') || '';
-            const inSection = !footnoteSection || candidates.includes(footnoteSection);
-            if (!inSection) return false;
-
-            const text = isArabicMatch ? fn.arabic_interpretation : fn.english_translation;
-            const wordField = isArabicMatch ? fn.arabic_word : fn.english_word;
-            const normalizedText = text ? (isArabicMatch ? normalizeArabic(text) : text.toLowerCase()) : '';
-            const normalizedWordField = wordField ? (isArabicMatch ? normalizeArabic(wordField) : wordField.toLowerCase()) : '';
-
-            return targets.some((target) => normalizedText.includes(target) || normalizedWordField.includes(target));
+            // Every footnote of the text belongs to a link to the whole text
+            return wholeText || !footnoteSection || candidates.includes(footnoteSection);
           });
+          // The footnote with the word's most exact form, in its text or as the word it explains.
+          // Compared as search compares them: without vowel marks, accents or punctuation. Only the
+          // word as linked leads away from the paragraph: a word of its list or a gloss in a footnote
+          // ("the Prophet" of "Muḥammad, the Prophet, …") is as likely to be about something else.
+          let matchingFootnote: Footnote | undefined;
+          for (const variant of phrase) {
+            matchingFootnote = footnotes.find((fn) =>
+              (isArabicMatch ? [fn.arabic_interpretation, fn.arabic_word] : [fn.english_translation, fn.english_word])
+                .some((text) => findForm(text || '', variant).length > 0)
+            );
+            if (matchingFootnote) break;
+          }
 
           if (matchingFootnote) {
             const footnoteEl = document.getElementById(`footnote-${matchingFootnote.id}`);
             if (footnoteEl) {
-              footnoteEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              footnoteEl.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
               footnoteEl.classList.add('highlight-text-ref');
 
               const footnoteTextElement = isArabicMatch
                 ? footnoteEl.querySelector('.font-taha')
                 : footnoteEl.querySelector('.font-brill');
               if (footnoteTextElement) {
-                wordVariants.some((variant) => highlightWordInParagraph(footnoteTextElement, variant));
+                phrase.some((variant) => highlightWordInParagraph([footnoteTextElement], variant));
               }
             }
           }
@@ -270,9 +416,14 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
     }
   }, [highlightRef, englishWord, arabicWord, content.sermonNumber]);
 
+  // The text's own number stands for its main text, not for every paragraph numbered under it
+  const isWholeTextRef = (refValue?: string | null) =>
+    !!refValue && !!(content.sermonNumber || '').trim() && refValue.trim() === (content.sermonNumber || '').trim();
+
   const isHighlightedTextRef = (refValue?: string | null) => {
     if (!highlightedParagraphNumber || !refValue) return false;
     if (refValue === highlightedParagraphNumber) return true;
+    if (isWholeTextRef(highlightedParagraphNumber)) return false;
     if (highlightedParagraphNumber.startsWith(refValue + '.') || refValue.startsWith(highlightedParagraphNumber + '.')) return true;
 
     const highlightParts = highlightedParagraphNumber.split('.').filter(Boolean);
@@ -290,62 +441,46 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
     return false;
   };
 
-  // Function to highlight a word within a specific paragraph. Returns whether a match was found.
-  const highlightWordInParagraph = (paragraphDiv: Element, word: string): boolean => {
-    // Find all text nodes in the paragraph and wrap the matching word
-    const walker = document.createTreeWalker(
-      paragraphDiv,
-      NodeFilter.SHOW_TEXT,
-      null
-    );
-
-    const nodesToReplace: Array<{ node: Text; matches: Array<{ start: number; end: number }> }> = [];
-    let textNode;
-    // Use case-insensitive substring matching (not word boundaries)
-    // This way "adder" matches "adders", "adder's", etc.
-    const wordRegex = new RegExp(word, 'gi');
-
-    // Collect all text nodes with the word
-    while (textNode = walker.nextNode() as Text | null) {
-      let match;
-      const matches: Array<{ start: number; end: number }> = [];
-      wordRegex.lastIndex = 0;
-
-      while ((match = wordRegex.exec(textNode.textContent || '')) !== null) {
-        matches.push({ start: match.index, end: wordRegex.lastIndex });
-      }
-
-      if (matches.length > 0) {
-        nodesToReplace.push({ node: textNode, matches });
+  // Function to highlight a word within a specific paragraph's text elements (its lines, say). Returns
+  // the first mark, or null when the word isn't there. It matches as search does ("adder" in "adder's"),
+  // case, vowel marks, accents and punctuation aside, so the words a search result links with are found
+  // as written; a form that must be a word of its own is marked only where it is one.
+  const highlightWordInParagraph = (textElements: Element[], word: WordForm): HTMLElement | null => {
+    // The text as read, node by node. Footnote numbers are left out, so a phrase can run past one;
+    // so are words marked already. The elements are read as one text, a space apart (a space that is
+    // in no node), so a phrase can run from one line to the next.
+    const nodes: Array<{ node: Text; start: number }> = [];
+    let text = '';
+    for (const textElement of textElements) {
+      if (text) text += ' ';
+      const walker = document.createTreeWalker(textElement, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement?.closest('.footnote-sup, .highlight-word')) continue;
+        nodes.push({ node: node as Text, start: text.length });
+        text += (node as Text).data;
       }
     }
 
-    if (nodesToReplace.length === 0) return false;
-
-    // Replace nodes with highlighted spans
-    for (const { node, matches } of nodesToReplace.reverse()) {
-      for (const match of matches.reverse()) {
-        const before = node.textContent?.substring(0, match.start) || '';
-        const highlighted = node.textContent?.substring(match.start, match.end) || '';
-        const after = node.textContent?.substring(match.end) || '';
-
+    let first: HTMLElement | null = null;
+    // From the last match back, so the offsets of those before it stay where they are
+    for (const [start, end] of findForm(text, word).reverse()) {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const { node, start: nodeStart } = nodes[i];
+        const from = Math.max(start, nodeStart) - nodeStart;
+        const to = Math.min(end, nodeStart + node.data.length) - nodeStart;
+        if (from >= to) continue;
+        // The text node React rendered keeps its place (with the text before the match); the
+        // matched part is split off into a span after it
+        const matched = node.splitText(from);
+        if (to - from < matched.data.length) matched.splitText(to - from);
         const span = document.createElement('span');
         span.className = 'highlight-word';
-        span.textContent = highlighted;
-
-        if (after) {
-          node.textContent = before;
-          const afterNode = document.createTextNode(after);
-          node.parentNode?.insertBefore(span, node.nextSibling);
-          node.parentNode?.insertBefore(afterNode, span.nextSibling);
-        } else {
-          node.textContent = before;
-          node.parentNode?.insertBefore(span, node.nextSibling);
-        }
+        matched.parentNode?.insertBefore(span, matched);
+        span.appendChild(matched);
+        first = span;
       }
     }
-
-    return true;
+    return first;
   };
 
   const allFootnotesRaw = [
@@ -541,7 +676,7 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
         {/* Main Content */}
         {(content.title || mainTranslationText) && (
           <div
-            className={`content-desc__main-block ${highlightedParagraphNumber === content.sermonNumber ? 'highlight-text-ref' : ''}`}
+            className={`content-desc__main-block ${isWholeTextRef(highlightedParagraphNumber) ? 'highlight-text-ref' : ''}`}
             data-text-ref={content.sermonNumber}
           >
             <div className="content-desc__section-divider">
@@ -602,6 +737,8 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
                           Sources
                         </Link>
                       )}
+                      {/* The reader's own notes on this paragraph (when signed in) */}
+                      <ParagraphNoteButton paragraph={paragraph.number} />
                     </div>
                   )}
 
@@ -651,6 +788,8 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
                       </div>
                     );
                   })()}
+
+                  {paragraph.number && <ParagraphNotes paragraph={paragraph.number} />}
                 </div>
               );
             })}
@@ -697,7 +836,7 @@ const ContentDescription = ({ content, contentType, highlightRef, englishWord, a
                         const target = englishRef || arabicRef || document.querySelector(`[data-text-ref="${footnote.number}"]`);
 
                         if (target) {
-                          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                          target.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
                           if (englishRef || arabicRef) {
                             const pulseEl = (englishRef || arabicRef) as HTMLElement;
                             pulseEl.classList.add('content-footnotes__ref-pulse');

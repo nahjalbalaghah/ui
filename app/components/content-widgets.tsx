@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
@@ -476,6 +476,25 @@ interface PaginationProps {
   loading?: boolean;
 }
 
+// Page numbers and gaps for a row with room for `slots` of them (the arrows not counted), used
+// where the usual row won't fit. The current page is always there, and the first and last pages
+// too once there are five slots. A gap always stands for two pages or more.
+const fitPageNumbers = (current: number, total: number, slots: number): (number | string)[] => {
+  const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  if (total <= slots) return run(1, total);
+  if (slots < 5) {
+    const start = Math.min(Math.max(1, current - Math.floor((slots - 1) / 2)), total - slots + 1);
+    return run(start, start + slots - 1);
+  }
+  const start = current - Math.floor((slots - 5) / 2);
+  const end = start + slots - 5;
+  if (start <= 3) return [...run(1, slots - 2), 'ellipsis-end', total];
+  if (end >= total - 2) return [1, 'ellipsis-start', ...run(total - slots + 3, total)];
+  return [1, 'ellipsis-start', ...run(start, end), 'ellipsis-end', total];
+};
+
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
@@ -483,6 +502,34 @@ export const Pagination: React.FC<PaginationProps> = ({
   showRange = true,
   loading = false
 }) => {
+  // How many buttons fit on one row, measured before the row is first painted (pagination only
+  // renders in the browser, once the results are in). On phones and at large text sizes the page
+  // numbers are cut down to fit, so the row never wraps with an arrow left over on its own.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [rowFits, setRowFits] = useState<number | null>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    const root = rootRef.current;
+    const host = root?.parentElement;
+    const arrow = root?.querySelector<HTMLElement>('.pagination__button');
+    const nav = arrow?.parentElement;
+    if (!host || !arrow || !nav) return;
+    const measure = () => {
+      const size = arrow.getBoundingClientRect().width;
+      if (!size) return; // Not shown at this width
+      const gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+      const box = getComputedStyle(host);
+      const room = host.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+      setRowFits(Math.max(3, Math.floor((room + gap) / (size + gap))));
+    };
+    measure();
+    // Again when the space changes, or the buttons do (the reader's text size)
+    const observer = new ResizeObserver(measure);
+    observer.observe(host);
+    observer.observe(arrow);
+    return () => observer.disconnect();
+  }, []);
+
   const getPageNumbers = () => {
     const windowSize = 11; // 5 each side + current
 
@@ -533,10 +580,14 @@ export const Pagination: React.FC<PaginationProps> = ({
     return pages;
   };
 
-  const pages = getPageNumbers();
+  const usualPages = getPageNumbers();
+  const slots = rowFits === null ? 0 : rowFits - 2; // Less the arrows; odd, so a window centres
+  const pages = rowFits !== null && usualPages.length > slots
+    ? fitPageNumbers(currentPage, totalPages, slots % 2 ? slots : slots - 1)
+    : usualPages;
 
   return (
-    <div className="pagination">
+    <div className="pagination" ref={rootRef}>
       {/* Page info */}
       {showRange && (
         <p className="pagination__info">

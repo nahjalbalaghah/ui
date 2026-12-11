@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 export default function ManuscriptInformationPage() {
   return (
-    <>
+    <div className="ms-info-page">
       <ManuscriptsHero title="Manuscript Information" />
       <ManuscriptInformation />
-    </>
+    </div>
   );
 }

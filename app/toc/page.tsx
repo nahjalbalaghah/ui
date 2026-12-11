@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { BookOpen, FileText, MessageSquare, Search } from 'lucide-react';
 import Link from 'next/link';
+import Flourish from '@/app/components/flourish';
 import { postBasesApi, type PostBase } from '@/api/posts';
 
 type TabType = 'orations' | 'letters' | 'sayings';
@@ -90,7 +91,8 @@ export default function TOCIndexPage() {
   return (
     <div className="toc-page">
       {/* Hero Section */}
-      <section className="toc-page__hero">
+      <section className="toc-page__hero flourish-host">
+        <Flourish left="f285r" right="f284v" />
         <div className="toc-page__hero-inner">
           <div className="toc-page__hero-center">
             <div className="toc-page__hero-badge">

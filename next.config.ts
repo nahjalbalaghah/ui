@@ -14,6 +14,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Google sign-in runs through the site's own address (NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN set to the
+  // site's domain), so it works in browsers that keep other sites' storage apart. See FIREBASE_SETUP.md.
+  async rewrites() {
+    const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    if (!project || project.startsWith('demo-')) return [];
+    return [
+      { source: '/__/auth/:path*', destination: `https://${project}.firebaseapp.com/__/auth/:path*` },
+      { source: '/__/firebase/init.json', destination: `https://${project}.firebaseapp.com/__/firebase/init.json` },
+    ];
+  },
   async redirects() {
     return [
       {

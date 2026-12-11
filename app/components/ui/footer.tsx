@@ -1,10 +1,18 @@
 'use client'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { StarLattice } from '../ornaments'
+import Flourish from '../flourish'
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear()
+  // Filled in by the browser. Pages are built ahead of time, so a year worked out while rendering would
+  // be the build's, and from New Year it would not match the browser's (a hydration error that makes
+  // React render the whole page again)
+  const [currentYear, setCurrentYear] = useState<number | null>(null)
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear())
+  }, [])
 
   const collections = [
     { name: 'Orations', href: '/orations' },
@@ -21,9 +29,17 @@ const Footer = () => {
   ]
 
   return (
-    <footer className="footer">
+    <footer className="footer flourish-host">
+      {/* The faint line-work of f. 8v, near the start of the Qurʾān Ibn al-Bawwāb copied */}
+      <Flourish right="f8v" inks={['line']} className="flourish--on-dark" />
+
       {/* Top accent line */}
       <div className="footer__accent-line" />
+
+      {/* A band of eight-pointed stars along the top, like a manuscript's border */}
+      <div className="footer__band" aria-hidden="true">
+        <StarLattice tile={28} />
+      </div>
 
       {/* Subtle frame corners */}
       <div className="footer__corner footer__corner--tl" />
@@ -123,6 +139,14 @@ const Footer = () => {
               </Link>
             </div>
           </div>
+
+          {/* Where the illuminations on these pages come from. The photographs of the pages are in the
+              public domain. */}
+          <p className="footer__credit">
+            Ornament adapted from the Qurʾān that <span className="whitespace-nowrap">Ibn al-Bawwāb</span> copied
+            in Baghdad in <span className="whitespace-nowrap">1000–01</span>&nbsp;· <span className="whitespace-nowrap">Chester Beatty</span>,
+            Dublin, <span className="whitespace-nowrap">Is 1431</span>
+          </p>
         </div>
       </div>
     </footer>

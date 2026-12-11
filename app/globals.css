@@ -7,16 +7,26 @@
   --color-primary-light: #3D7A5F;
   --color-primary-dark: #1E3D30;
 
+  /* The earlier design's green, still used by some older sections */
+  --color-legacy: #43896B;
+
   /* Accent - Antiqued Gold */
   --color-accent: #B8956B;
   --color-accent-light: #D4B896;
   --color-accent-dark: #8B6F4E;
+  /* Small gold labels: a little darker than accent-dark, to read at 4.5:1 on cream and parchment */
+  --color-label: #846848;
+  /* Focus rings: the label gold, at 4:1 or more on white, cream, parchment and stone (the accent is
+     under 3:1 on all four). The dark panels set a light ring of their own (Focus Styles, below). */
+  --focus-ring: var(--color-label);
 
   /* Neutrals - Warm Parchment Scale */
   --color-cream: #FAF8F5;
   --color-parchment: #F5F1EB;
   --color-stone: #E8E2D9;
   --color-warm-gray: #9A9189;
+  /* Small secondary text: the warm grey's tone at a readable 5.5:1 or more */
+  --color-text-muted: #6B635B;
   --color-charcoal: #2C2825;
   --color-ink: #1A1816;
 
@@ -455,8 +465,19 @@ h6 {
 
 /* Focus Styles */
 *:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
+}
+
+/* On the dark panels the ring is light gold, at 5:1 or more in either palette. The PDF toolbar's
+   lighter green takes white (4.2:1 where it is lightest), the saying for today keeps its own light
+   gold, and high contrast makes them all white (DISPLAY SETTINGS). */
+:is(.footer, .section-dark, .source-detail__header, .contact-hero, .static-page__hero) {
+  --focus-ring: #f2d7a6;
+}
+
+.pdf-viewer__toolbar {
+  --focus-ring: #ffffff;
 }
 
 /* Manuscript specific styles */
@@ -584,7 +605,7 @@ h6 {
 }
 
 .section-label--green {
-  color: #43896B;
+  color: var(--color-legacy);
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: 0.05em;
@@ -608,7 +629,7 @@ h6 {
 }
 
 .section-title--green-text {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .section-title--white {
@@ -623,7 +644,7 @@ h6 {
 
 .section-accent-bar--green {
   height: 4px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   border-radius: 9999px;
   width: 7.5rem;
   margin: 1.5rem auto 0;
@@ -647,13 +668,6 @@ h6 {
 }
 
 /* ── Decorative Elements ── */
-.subtle-texture {
-  position: absolute;
-  inset: 0;
-  opacity: 0.015;
-  pointer-events: none;
-}
-
 .dot-pattern {
   position: absolute;
   inset: 0;
@@ -1282,7 +1296,7 @@ h6 {
   background: #ffffff;
   border-radius: 1.5rem;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(67, 137, 107, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-legacy) 10%, transparent);
   overflow: hidden;
 }
 
@@ -1305,7 +1319,7 @@ h6 {
 .about-nahj-title {
   font-size: 1.875rem;
   font-weight: 900;
-  color: #43896B;
+  color: var(--color-legacy);
   letter-spacing: -0.025em;
 }
 
@@ -1317,24 +1331,24 @@ h6 {
 
 .about-nahj-underline {
   height: 4px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   border-radius: 9999px;
   width: 6rem;
   margin-bottom: 1.5rem;
 }
 
 .about-nahj-theme-box {
-  background: linear-gradient(to right, rgba(67, 137, 107, 0.1), transparent);
+  background: linear-gradient(to right, color-mix(in srgb, var(--color-legacy) 10%, transparent), transparent);
   padding: 1.5rem;
   border-radius: 0.75rem;
   margin: 2rem 0;
-  border: 1px solid rgba(67, 137, 107, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-legacy) 20%, transparent);
 }
 
 .about-nahj-theme-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #43896B;
+  color: var(--color-legacy);
   margin-bottom: 0.75rem;
 }
 
@@ -1356,7 +1370,7 @@ h6 {
 .collection-card__icon-wrapper {
   width: 3rem;
   height: 3rem;
-  background-color: rgba(67, 137, 107, 0.1);
+  background-color: color-mix(in srgb, var(--color-legacy) 10%, transparent);
   border-radius: 0.75rem;
   display: flex;
   align-items: center;
@@ -1366,7 +1380,7 @@ h6 {
 .collection-card__icon {
   width: 1.5rem;
   height: 1.5rem;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .collection-card__title {
@@ -1384,7 +1398,7 @@ h6 {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 9999px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   margin-top: 0.5rem;
   flex-shrink: 0;
 }
@@ -1450,7 +1464,7 @@ h6 {
 }
 
 .group:hover .scholar-card__name {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .scholar-card__title {
@@ -1471,7 +1485,7 @@ h6 {
 }
 
 .scholar-card__social-link:hover {
-  background-color: #43896B;
+  background-color: var(--color-legacy);
 }
 
 .scholar-card__social-icon {
@@ -1564,7 +1578,7 @@ h6 {
 }
 
 .group:hover .service-card__title {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .service-card__desc {
@@ -1578,7 +1592,7 @@ h6 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #43896B;
+  color: var(--color-legacy);
   font-size: 0.875rem;
   font-weight: 600;
   opacity: 0;
@@ -1612,7 +1626,7 @@ h6 {
 .bg-circle-decoration {
   position: absolute;
   border-radius: 9999px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
 }
 
 /* ================================================================
@@ -2001,7 +2015,7 @@ h6 {
 .content-page__subtitle {
   font-family: var(--font-body);
   font-size: 0.875rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   max-width: 42rem;
 }
 
@@ -2052,6 +2066,7 @@ h6 {
 
 /* ── List View Item ── */
 .list-item {
+  display: block; /* Not Tailwind's list-item utility, which would add a bullet */
   position: relative;
   background: #ffffff;
   border: 1px solid var(--color-stone);
@@ -2311,14 +2326,19 @@ h6 {
 
 .pagination__info {
   font-size: 0.875rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
 }
 
+/* Pagination cuts its page numbers down to the room it has, so the row stays on one line. If even
+   the shortest row doesn't fit, it wraps rather than widening the page past the screen. */
 .pagination__nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem;
+  max-width: 100%;
 }
 
 .pagination__button {
@@ -2329,7 +2349,8 @@ h6 {
   height: 2.5rem;
   border: 1px solid var(--color-stone);
   color: var(--color-charcoal);
-  transition: all 0.2s ease;
+  /* Colours only: a size that eased after a text-size change would be measured part-way */
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .pagination__button:hover:not(:disabled) {
@@ -2354,7 +2375,21 @@ h6 {
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
+}
+
+/* Smaller buttons on the narrowest phones, so the first and last pages still fit beside the
+   current one */
+@media (max-width: 359px) {
+  .pagination__nav {
+    gap: 0.125rem;
+  }
+
+  .pagination__button,
+  .pagination__ellipsis {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
 }
 
 /* ── Listing Card (Grid) ── */
@@ -2373,12 +2408,12 @@ h6 {
 
 .listing-grid-card:hover {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  border-color: rgba(67, 137, 107, 0.2);
+  border-color: color-mix(in srgb, var(--color-legacy) 20%, transparent);
 }
 
 .listing-grid-card__header {
   height: 7rem;
-  background: linear-gradient(to bottom, #43896B, rgba(67, 137, 107, 0.8), #ffffff);
+  background: linear-gradient(to bottom, var(--color-legacy), color-mix(in srgb, var(--color-legacy) 80%, transparent), #ffffff);
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
@@ -2423,15 +2458,15 @@ h6 {
   padding: 0.125rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 500;
-  background-color: rgba(67, 137, 107, 0.1);
-  color: #43896B;
+  background-color: color-mix(in srgb, var(--color-legacy) 10%, transparent);
+  color: var(--color-legacy);
   border-radius: 9999px;
-  border: 1px solid rgba(67, 137, 107, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-legacy) 20%, transparent);
   transition: background-color 0.2s ease;
 }
 
 .group:hover .listing-grid-card__tag {
-  background-color: rgba(67, 137, 107, 0.2);
+  background-color: color-mix(in srgb, var(--color-legacy) 20%, transparent);
 }
 
 /* ── Listing Card (Elegant/Minimal) ── */
@@ -2672,12 +2707,6 @@ h6 {
   background-color: var(--color-parchment);
 }
 
-.hero-background-texture {
-  position: absolute;
-  inset: 0;
-  opacity: 0.02;
-}
-
 .hero-main {
   position: relative;
   flex: 1;
@@ -2812,7 +2841,7 @@ h6 {
 }
 
 .about-secondary-text {
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .about-attribution-name {
@@ -2967,7 +2996,7 @@ h6 {
 .about-nahj-icon {
   width: 2rem;
   height: 2rem;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .about-nahj-download-link {
@@ -3000,7 +3029,7 @@ h6 {
 .green-section-icon {
   width: 1.5rem;
   height: 1.5rem;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .green-section-icon--sm {
@@ -3010,7 +3039,7 @@ h6 {
 }
 
 .green-section-title-accent {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .green-section-intro {
@@ -3070,7 +3099,7 @@ h6 {
   width: 16rem;
   height: 16rem;
   border-radius: 9999px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
 }
 
 .scholars-bg-circle--right {
@@ -3080,7 +3109,7 @@ h6 {
   width: 20rem;
   height: 20rem;
   border-radius: 9999px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
 }
 
 .scholars-badge {
@@ -3094,11 +3123,11 @@ h6 {
 .scholars-badge__icon {
   width: 1.25rem;
   height: 1.25rem;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .scholars-badge__text {
-  color: #43896B;
+  color: var(--color-legacy);
   font-weight: 600;
   font-size: 0.875rem;
   letter-spacing: 0.025em;
@@ -3131,13 +3160,13 @@ h6 {
 .scholars-divider__line {
   height: 0.25rem;
   border-radius: 9999px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
 }
 
 .scholars-divider__dot {
   position: absolute;
   border-radius: 9999px;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   top: 50%;
   transform: translate(-50%, -50%);
 }
@@ -3171,7 +3200,7 @@ h6 {
 
 .scholar-card__name-divider {
   height: 0.125rem;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   border-radius: 9999px;
 }
 
@@ -3196,16 +3225,16 @@ h6 {
 .services-dot {
   width: 0.5rem;
   height: 0.5rem;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   border-radius: 9999px;
 }
 
 .services-dot--faded {
-  background-color: rgba(67, 137, 107, 0.6);
+  background-color: color-mix(in srgb, var(--color-legacy) 60%, transparent);
 }
 
 .services-label {
-  color: #43896B;
+  color: var(--color-legacy);
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: 0.025em;
@@ -3228,7 +3257,7 @@ h6 {
 
 .services-accent-bar {
   height: 0.25rem;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   border-radius: 9999px;
   margin: 0 auto;
 }
@@ -3266,7 +3295,7 @@ h6 {
 .index-item-card__icon-wrapper {
   width: 3rem;
   height: 3rem;
-  background-color: rgba(67, 137, 107, 0.1);
+  background-color: color-mix(in srgb, var(--color-legacy) 10%, transparent);
   border-radius: 0.75rem;
   display: flex;
   align-items: center;
@@ -3282,7 +3311,7 @@ h6 {
 .index-item-card__icon {
   width: 1.5rem;
   height: 1.5rem;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .index-item-card__title {
@@ -3317,15 +3346,6 @@ h6 {
 .bg-gold { background-color: #B8956B; }
 .bg-manuscript-dark { background-color: #2C2825; }
 .border-gold { border-color: #B8956B; }
-
-/* ── Background Patterns (SVG) ── */
-.bg-pattern-cross {
-  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23000000' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-}
-
-.bg-pattern-dots {
-  background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3z' fill='%23000000' fill-opacity='1' fill-rule='evenodd'/%3E%3C/svg%3E");
-}
 
 /* ── Logo Text ── */
 .logo-text-tight { line-height: 1; }
@@ -3661,7 +3681,7 @@ h6 {
   transition: max-height 0.3s ease;
 }
 
-.header__search-panel--open { max-height: 6rem; }
+.header__search-panel--open { max-height: 9rem; }
 .header__search-panel--closed { max-height: 0; }
 
 .header__search-inner {
@@ -3689,6 +3709,8 @@ h6 {
 
 .header__search-input {
   flex: 1;
+  /* Lets the box shrink, so the submit arrow stays on screen at large text sizes */
+  min-width: 0;
   background: transparent;
   font-size: 1rem;
   font-family: var(--font-body);
@@ -3769,6 +3791,7 @@ h6 {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 0;
+  text-align: left; /* A label that wraps keeps to the left, like the links */
   transition: color 0.2s ease;
 }
 
@@ -3786,7 +3809,7 @@ h6 {
   transition: max-height 0.2s ease;
 }
 
-.header__mobile-submenu--open { max-height: 10rem; }
+.header__mobile-submenu--open { max-height: 24rem; } /* room for Indexes' five links at the largest text */
 .header__mobile-submenu--closed { max-height: 0; }
 
 .header__mobile-submenu-inner {
@@ -4035,7 +4058,7 @@ h6 {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   margin-top: 0.25rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.6); /* 5:1 or more, on the green and on the colour-blind palette's blue */
 }
 
 .footer__description {
@@ -4059,7 +4082,7 @@ h6 {
 }
 
 .footer__est-text {
-  color: rgba(184, 149, 107, 0.7);
+  color: #c4a37a; /* The bronze, lightened to 5:1 */
   font-size: 0.75rem;
   letter-spacing: 0.1em;
 }
@@ -4085,7 +4108,7 @@ h6 {
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6); /* 5.4:1 */
   margin-bottom: 1.5rem;
 }
 
@@ -4154,9 +4177,11 @@ h6 {
   }
 }
 
+/* At 0.65 the bottom bar's small text is about 6:1 on the footer's green (5.6:1 on the blue of the
+   colour-blind palette), and 4.9:1 or more where the footer's page lies behind it */
 .footer__copyright {
   font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .footer__bottom-links {
@@ -4167,12 +4192,28 @@ h6 {
 
 .footer__bottom-link {
   font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.65);
   transition: color 0.2s ease;
 }
 
 .footer__bottom-link:hover {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Where the flourishes come from (FLOURISHES) */
+.footer__credit {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (min-width: 640px) {
+  .footer__credit {
+    text-align: left;
+  }
 }
 
 /* ── Collapsible Section Background ── */
@@ -4283,14 +4324,14 @@ h6 {
 
 .index-listing__card:hover {
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  border-color: rgba(67, 137, 107, 0.3);
+  border-color: color-mix(in srgb, var(--color-legacy) 30%, transparent);
   background-color: rgba(249, 250, 251, 0.5);
 }
 
 .index-listing__letter-box {
   width: 3.5rem;
   height: 100%;
-  background: linear-gradient(to bottom right, #43896B, rgba(67, 137, 107, 0.9), #367556);
+  background: linear-gradient(to bottom right, var(--color-legacy), color-mix(in srgb, var(--color-legacy) 90%, transparent), color-mix(in srgb, var(--color-legacy), #000 15%));
   border-bottom-right-radius: 1rem;
   display: flex;
   align-items: center;
@@ -4326,7 +4367,7 @@ h6 {
   top: 0;
   width: 1rem;
   height: 100%;
-  background: linear-gradient(to right, #367556, transparent);
+  background: linear-gradient(to right, color-mix(in srgb, var(--color-legacy), #000 15%), transparent);
   transform: skewX(12deg);
 }
 
@@ -4339,7 +4380,7 @@ h6 {
 }
 
 .index-listing__card:hover .index-listing__title {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .index-listing__ref-chip {
@@ -4350,7 +4391,7 @@ h6 {
   font-size: 0.75rem;
   font-weight: 600;
   background: linear-gradient(to right, rgba(67,137,107,0.1), rgba(67,137,107,0.05));
-  color: #43896B;
+  color: var(--color-legacy);
   border-radius: 9999px;
   border: 1px solid rgba(67,137,107,0.2);
   transition: all 0.3s ease;
@@ -4391,19 +4432,19 @@ h6 {
   gap: 0.5rem;
 }
 
-.toc-display__icon { width: 1rem; height: 1rem; color: #43896B; }
+.toc-display__icon { width: 1rem; height: 1rem; color: var(--color-legacy); }
 
 .toc-display__title {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #43896B;
+  color: var(--color-legacy);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .toc-display__link {
   font-size: 0.75rem;
-  color: #43896B;
+  color: var(--color-legacy);
   font-weight: 500;
   transition: text-decoration 0.15s ease;
 }
@@ -4445,7 +4486,7 @@ h6 {
   align-items: center;
   gap: 0.375rem;
   font-size: 0.75rem;
-  color: #43896B;
+  color: var(--color-legacy);
   font-weight: 500;
   transition: color 0.15s ease;
 }
@@ -4453,9 +4494,9 @@ h6 {
 .toc-display__footer-link:hover { color: rgba(67,137,107,0.8); }
 
 /* ── About Us Hero Page ── */
+/* On the page backdrop */
 .about-us-hero {
   position: relative;
-  background-color: var(--color-parchment);
   padding-top: 8rem;
   padding-bottom: 5rem;
 }
@@ -4464,12 +4505,6 @@ h6 {
   .about-us-hero {
     padding-top: 9rem;
   }
-}
-
-.about-us-hero__bg-pattern {
-  position: absolute;
-  inset: 0;
-  opacity: 0.02;
 }
 
 .about-us-hero__container {
@@ -4494,14 +4529,15 @@ h6 {
   font-size: 0.75rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   margin-bottom: 1rem;
   font-family: var(--font-body);
 }
 
 .about-us-hero__title {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: min(2.25rem, calc((100vw - 3rem) / 8.75)); /* "Nahjalbalaghah.org" is one word: capped so it fits a phone beside the container's 1.5rem sides */
+  overflow-wrap: break-word;
   color: var(--color-ink);
   margin-bottom: 1.5rem;
 }
@@ -4578,6 +4614,13 @@ h6 {
 
 .about-us-hero__card-body {
   padding: 2rem;
+}
+
+/* The two largest text sizes on phones: less padding, so the text keeps a readable measure */
+@media (max-width: 639px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .about-us-hero__card-body {
+    padding: 1.25rem;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -5131,7 +5174,7 @@ h6 {
   margin-bottom: 1rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
 }
 
@@ -5207,6 +5250,11 @@ h6 {
 
 .index-content__th--center {
   text-align: center;
+}
+
+/* The arrow column's heading sits over the arrows, at the row's end */
+.index-content__th--end {
+  text-align: end;
 }
 
 .index-content__th--nowrap {
@@ -5304,10 +5352,10 @@ h6 {
   color: white;
 }
 
-/* Center wrapper for arrow in table cells */
+/* The arrow at the end of each row: the right edge, or the left in the Arabic tables */
 .index-content__arrow-cell {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
 }
 
 /* Section badge (square with number) */
@@ -6763,17 +6811,17 @@ h6 {
   padding: 0.375rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
-  background-color: rgba(67, 137, 107, 0.1);
-  color: #43896B;
+  background-color: color-mix(in srgb, var(--color-legacy) 10%, transparent);
+  color: var(--color-legacy);
   border-radius: 9999px;
-  border: 1px solid rgba(67, 137, 107, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-legacy) 20%, transparent);
   transition: all 0.15s ease;
   cursor: pointer;
 }
 
 .ms-badge__btn:hover {
-  background-color: rgba(67, 137, 107, 0.2);
-  border-color: rgba(67, 137, 107, 0.3);
+  background-color: color-mix(in srgb, var(--color-legacy) 20%, transparent);
+  border-color: color-mix(in srgb, var(--color-legacy) 30%, transparent);
 }
 
 .ms-badge__btn:active {
@@ -6885,7 +6933,7 @@ h6 {
 
 .timeline-page__subtitle {
   font-size: 0.875rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
 }
 
@@ -6903,7 +6951,7 @@ h6 {
 
 .timeline-page__item-count-text {
   font-size: 0.75rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .timeline-page__controls {
@@ -6924,6 +6972,7 @@ h6 {
 
 .timeline-page__filter-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -7733,7 +7782,7 @@ h6 {
 .indexes-page__description {
   font-family: var(--font-body);
   font-size: 1.125rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   max-width: 42rem;
   margin-left: auto;
   margin-right: auto;
@@ -7775,13 +7824,13 @@ h6 {
 
 .indexes-page__cards-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
 @media (min-width: 768px) {
   .indexes-page__cards-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -7929,7 +7978,6 @@ h6 {
 
 .indexes-page__bottom {
   padding: 4rem 0;
-  background: white;
 }
 
 @media (min-width: 1024px) {
@@ -7955,7 +8003,7 @@ h6 {
 
 .indexes-page__bottom-box {
   position: relative;
-  background: var(--color-parchment);
+  background: #ffffff;
   border: 1px solid var(--color-stone);
   padding: 2.5rem;
   text-align: center;
@@ -7964,6 +8012,14 @@ h6 {
 @media (min-width: 1024px) {
   .indexes-page__bottom-box {
     padding: 3.5rem;
+  }
+}
+
+/* Phones at the two largest text sizes: room for the Search button inside the box */
+@media (max-width: 639px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) :is(.indexes-page__bottom-box, .indexes-page__cta-btn) {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
 }
 
@@ -8076,8 +8132,8 @@ h6 {
   background: var(--color-cream);
 }
 
+/* On the page backdrop */
 .toc-page__hero {
-  background: linear-gradient(to bottom right, color-mix(in srgb, var(--color-primary) 10%, transparent), white);
   padding: 6rem 0;
 }
 
@@ -8151,7 +8207,7 @@ h6 {
 
 .toc-page__hero-desc {
   font-size: 1.25rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   max-width: 48rem;
   margin-left: auto;
   margin-right: auto;
@@ -8299,9 +8355,9 @@ h6 {
   gap: 0.75rem;
 }
 
+/* On the page backdrop */
 .toc-page__features-section {
   padding: 4rem 0;
-  background: var(--color-cream);
 }
 
 .toc-page__features-inner {
@@ -8962,7 +9018,9 @@ h6 {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transition: all 0.3s ease;
+  /* Not the outline, which changes at once: it is the focus ring in high contrast and Windows
+     contrast themes, and elsewhere it is clear, but would flash in the text colour as it faded */
+  transition: all 0.3s ease, outline 0s, outline-offset 0s;
 }
 
 .ui-button:disabled {
@@ -8974,8 +9032,12 @@ h6 {
   outline: none;
 }
 
+/* The ring is a shadow, which Windows contrast themes drop: they draw the clear outline instead,
+   in a system colour */
 .ui-button:focus-visible {
-  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-accent);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--focus-ring);
 }
 
 /* Button sizes */
@@ -9339,7 +9401,7 @@ h6 {
 
 .ui-view-toggle__btn--active {
   background: white;
-  color: #43896B;
+  color: var(--color-legacy);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
@@ -9662,7 +9724,7 @@ h6 {
 }
 
 .content-listing__subtitle {
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: 0.75rem;
   white-space: nowrap;
@@ -9681,9 +9743,17 @@ h6 {
 }
 
 @media (min-width: 1024px) {
+  /* All the room beside the results count, so the row is measured against that rather than its
+     own width, which would only ever shrink after a cut; the buttons keep to the right */
   .content-listing__top-pagination {
     display: block;
     width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .content-listing__top-pagination .pagination {
+    align-items: flex-end;
   }
 }
 
@@ -10055,13 +10125,13 @@ h6 {
 
 .contact-form__grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3rem;
 }
 
 @media (min-width: 1024px) {
   .contact-form__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4rem;
   }
 }
@@ -10081,7 +10151,7 @@ h6 {
 
 .contact-form__description {
   font-family: var(--font-body);
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   margin-bottom: 2rem;
   line-height: 1.625;
 }
@@ -10117,7 +10187,7 @@ h6 {
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   font-family: var(--font-body);
   display: block;
 }
@@ -10125,6 +10195,11 @@ h6 {
 .contact-form__detail-value {
   font-family: var(--font-body);
   color: var(--color-charcoal);
+  overflow-wrap: anywhere;
+}
+
+.contact-form__detail-row > :last-child {
+  min-width: 0;
 }
 
 .contact-form__why-title {
@@ -10170,7 +10245,7 @@ h6 {
 .contact-form__why-item-desc {
   font-family: var(--font-body);
   font-size: 0.875rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .contact-form__card {
@@ -10371,13 +10446,6 @@ h6 {
   overflow: hidden;
 }
 
-.explore-hero__pattern {
-  position: absolute;
-  inset: 0;
-  opacity: 0.05;
-  background-repeat: repeat;
-}
-
 .explore-hero__inner {
   position: relative;
   z-index: 10;
@@ -10438,7 +10506,7 @@ h6 {
   font-size: 2.25rem;
   font-weight: 900;
   line-height: 1.1;
-  color: #43896B;
+  color: var(--color-legacy);
   overflow-wrap: break-word;
   text-wrap: balance;
   letter-spacing: -0.025em;
@@ -10496,7 +10564,7 @@ h6 {
 .explore-hero__about-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #43896B;
+  color: var(--color-legacy);
   margin-bottom: 1.5rem;
 }
 
@@ -10527,7 +10595,7 @@ h6 {
 }
 
 .explore-hero__about-meta-icon {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .explore-hero__features-col {
@@ -10539,7 +10607,7 @@ h6 {
 .explore-hero__features-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #43896B;
+  color: var(--color-legacy);
   text-align: center;
   margin-bottom: 2rem;
 }
@@ -10574,7 +10642,7 @@ h6 {
 .explore-hero__feature-icon-box {
   width: 3rem;
   height: 3rem;
-  background: #43896B;
+  background: var(--color-legacy);
   border-radius: 0.75rem;
   display: flex;
   align-items: center;
@@ -10631,7 +10699,7 @@ h6 {
 .explore-hero__stat-icon-box {
   width: 3.5rem;
   height: 3.5rem;
-  background: #43896B;
+  background: var(--color-legacy);
   border-radius: 1rem;
   display: flex;
   align-items: center;
@@ -10697,7 +10765,7 @@ h6 {
 }
 
 .explore-hero__quote-card {
-  background: color-mix(in srgb, #43896B 95%, transparent);
+  background: color-mix(in srgb, var(--color-legacy) 95%, transparent);
   backdrop-filter: blur(24px);
   border-radius: 1rem;
   padding: 1rem 1.5rem;
@@ -10786,11 +10854,11 @@ h6 {
 }
 
 .community-section__badge-icon {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .community-section__badge-text {
-  color: #43896B;
+  color: var(--color-legacy);
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: 0.05em;
@@ -10811,12 +10879,12 @@ h6 {
 }
 
 .community-section__title-accent {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .community-section__divider {
   height: 0.25rem;
-  background: #43896B;
+  background: var(--color-legacy);
   border-radius: 9999px;
 }
 
@@ -10834,7 +10902,7 @@ h6 {
 
 .community-section__body .highlight {
   font-weight: 600;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .community-section__features-grid {
@@ -10874,7 +10942,7 @@ h6 {
 .community-section__feature-icon-box {
   width: 2.5rem;
   height: 2.5rem;
-  background: color-mix(in srgb, #43896B 10%, transparent);
+  background: color-mix(in srgb, var(--color-legacy) 10%, transparent);
   border-radius: 0.75rem;
   display: flex;
   align-items: center;
@@ -10888,7 +10956,7 @@ h6 {
 }
 
 .community-section__feature-icon {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .community-section__feature-title {
@@ -10947,7 +11015,7 @@ h6 {
 .community-section__float-icon-box {
   width: 3rem;
   height: 3rem;
-  background: #43896B;
+  background: var(--color-legacy);
   border-radius: 0.75rem;
   display: flex;
   align-items: center;
@@ -11820,7 +11888,7 @@ h6 {
 }
 
 .static-index-list__row:hover .static-index-list__cell-word {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .static-index-list__cell-refs {
@@ -11849,7 +11917,7 @@ h6 {
 }
 
 .static-index-list__row:hover .static-index-list__action-circle {
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   color: white;
 }
 
@@ -11877,7 +11945,7 @@ h6 {
 }
 
 .static-index-list__mobile-card:hover {
-  border-color: #43896B;
+  border-color: var(--color-legacy);
 }
 
 .static-index-list__mobile-card-row {
@@ -11899,7 +11967,7 @@ h6 {
 }
 
 .static-index-list__mobile-card:hover .static-index-list__mobile-card-word {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .static-index-list__mobile-card-refs {
@@ -11920,7 +11988,7 @@ h6 {
 }
 
 .static-index-list__mobile-card:hover .static-index-list__mobile-action-circle {
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   color: white;
 }
 
@@ -11952,8 +12020,8 @@ h6 {
   border-radius: 9999px;
   height: 3rem;
   width: 3rem;
-  border-top: 2px solid #43896B;
-  border-bottom: 2px solid #43896B;
+  border-top: 2px solid var(--color-legacy);
+  border-bottom: 2px solid var(--color-legacy);
 }
 
 .static-index-details__error {
@@ -12319,53 +12387,6 @@ h6 {
   }
 }
 
-/* ── Hero Corner Decorations ── */
-.static-page__hero-corner {
-  position: absolute;
-  width: 4rem;
-  height: 4rem;
-}
-
-.static-page__hero-corner--tl {
-  top: 8rem;
-  left: 2rem;
-  border-left: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-  border-top: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-}
-
-@media (min-width: 1024px) {
-  .static-page__hero-corner--tl {
-    top: 9rem;
-  }
-}
-
-.static-page__hero-corner--tr {
-  top: 8rem;
-  right: 2rem;
-  border-right: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-  border-top: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-}
-
-@media (min-width: 1024px) {
-  .static-page__hero-corner--tr {
-    top: 9rem;
-  }
-}
-
-.static-page__hero-corner--bl {
-  bottom: 2rem;
-  left: 2rem;
-  border-left: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-}
-
-.static-page__hero-corner--br {
-  bottom: 2rem;
-  right: 2rem;
-  border-right: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-}
-
 /* ── Hero Icon Box ── */
 .static-page__icon-box {
   width: 4rem;
@@ -12427,7 +12448,7 @@ h6 {
 /* ── Hero Title ── */
 .static-page__title {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: min(2.25rem, 13vw); /* Capped by the screen, for the largest text on phones */
   font-weight: 300;
   margin-bottom: 1.5rem;
 }
@@ -12468,7 +12489,7 @@ h6 {
 }
 
 .static-page__subtitle--muted {
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   max-width: 32rem;
 }
 
@@ -12594,11 +12615,13 @@ h6 {
 
 .static-page__card-title-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
 }
 
 .static-page__card-number {
+  flex-shrink: 0;
   width: 3rem;
   height: 3rem;
   background-color: var(--color-primary);
@@ -12611,9 +12634,23 @@ h6 {
 }
 
 .static-page__card-title {
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: min(1.5rem, 8vw);
   color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+/* The two largest text sizes on phones: less padding, so the buttons fit inside the cards */
+@media (max-width: 639px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .static-page__card-inner {
+    padding: 1rem;
+  }
+
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .static-page__card-actions .ui-button {
+    padding-inline: 0.75rem;
+    gap: 0.5rem;
+  }
 }
 
 .static-page__card-actions {
@@ -12672,10 +12709,9 @@ h6 {
   margin: 1rem 0;
 }
 
-/* ── Main Content Section (white bg) ── */
+/* ── Main Content Section (on the page backdrop) ── */
 .static-page__main {
   padding: 3rem 0;
-  background-color: #ffffff;
 }
 
 @media (min-width: 1024px) {
@@ -12699,10 +12735,10 @@ h6 {
   }
 }
 
-/* ── Content Panel (parchment bg with border + corners) ── */
+/* ── Content Panel (white card with border + corners, on the page backdrop) ── */
 .static-page__panel {
   position: relative;
-  background-color: var(--color-parchment);
+  background-color: #ffffff;
   border: 1px solid var(--color-stone);
 }
 
@@ -12886,7 +12922,7 @@ h6 {
 
 .static-page__nav-subtitle {
   font-family: var(--font-body);
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   margin-bottom: 2rem;
   max-width: 32rem;
   margin-left: auto;
@@ -13007,12 +13043,34 @@ h6 {
 
 .static-page__theme-desc {
   color: var(--color-warm-gray);
-  margin-left: 0.5rem;
+}
+
+/* A theme's text wraps within its row rather than widening it */
+.static-page__theme-item > div {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* The two largest text sizes on phones: less padding round the panel, the hero and its button,
+   so the text keeps a readable measure and the longest words fit */
+@media (max-width: 639px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) :is(.static-page__main-inner, .static-page__hero-light-inner) {
+    padding-inline: 1rem;
+  }
+
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .static-page__panel-inner {
+    padding: 1.25rem;
+  }
+
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .static-page__cta-btn--outline {
+    padding-inline: 0.75rem;
+    gap: 0.5rem;
+  }
 }
 
 /* ── Highlight Box (left border accent) ── */
 .static-page__highlight-box {
-  background-color: #ffffff;
+  background-color: var(--color-parchment);
   border-left: 4px solid var(--color-primary);
   padding: 1.5rem;
   margin: 2rem 0;
@@ -13026,7 +13084,7 @@ h6 {
 }
 
 .static-page__highlight-text {
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 /* ── Closing statement (display font, ink color) ── */
@@ -13055,7 +13113,7 @@ h6 {
 }
 
 .scholarly-page__hero {
-  background: linear-gradient(to bottom right, color-mix(in srgb, #43896B 10%, transparent), #ffffff);
+  background: linear-gradient(to bottom right, color-mix(in srgb, var(--color-legacy) 10%, transparent), #ffffff);
   padding: 6rem 0;
 }
 
@@ -13094,14 +13152,14 @@ h6 {
 }
 
 .scholarly-page__hero-badge-text {
-  color: #43896B;
+  color: var(--color-legacy);
   font-weight: 700;
   font-size: 1.25rem;
   letter-spacing: 0.05em;
 }
 
 .scholarly-page__title {
-  font-size: 2.25rem;
+  font-size: min(2.25rem, 14vw); /* Capped by the screen, for the largest text on phones */
   font-weight: 900;
   color: #000000;
   letter-spacing: -0.025em;
@@ -13116,12 +13174,12 @@ h6 {
 }
 
 .scholarly-page__title-accent {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .scholarly-page__underline {
   height: 0.25rem;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   border-radius: 9999px;
   width: 6rem;
   margin-left: auto;
@@ -13170,7 +13228,7 @@ h6 {
   background: #ffffff;
   border-radius: 1.5rem;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-  border: 1px solid color-mix(in srgb, #43896B 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-legacy) 10%, transparent);
   overflow: hidden;
 }
 
@@ -13211,7 +13269,7 @@ h6 {
 .scholarly-page__card-title {
   font-size: 1.875rem;
   font-weight: 900;
-  color: #43896B;
+  color: var(--color-legacy);
   letter-spacing: -0.025em;
 }
 
@@ -13223,7 +13281,7 @@ h6 {
 
 .scholarly-page__card-underline {
   height: 0.25rem;
-  background-color: #43896B;
+  background-color: var(--color-legacy);
   border-radius: 9999px;
   width: 6rem;
   margin-bottom: 1.5rem;
@@ -13243,17 +13301,17 @@ h6 {
 }
 
 .scholarly-page__features-box {
-  background: linear-gradient(to right, color-mix(in srgb, #43896B 10%, transparent), transparent);
+  background: linear-gradient(to right, color-mix(in srgb, var(--color-legacy) 10%, transparent), transparent);
   padding: 1.5rem;
   border-radius: 0.75rem;
   margin: 2rem 0;
-  border: 1px solid color-mix(in srgb, #43896B 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-legacy) 20%, transparent);
 }
 
 .scholarly-page__features-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #43896B;
+  color: var(--color-legacy);
   margin-bottom: 0.75rem;
 }
 
@@ -13278,11 +13336,11 @@ h6 {
 .scholarly-page__pdf-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .scholarly-page__pdf-wrapper {
-  border: 2px solid color-mix(in srgb, #43896B 20%, transparent);
+  border: 2px solid color-mix(in srgb, var(--color-legacy) 20%, transparent);
   border-radius: 0.75rem;
   overflow: hidden;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
@@ -13319,7 +13377,7 @@ h6 {
 }
 
 .pdf-viewer__loading-text {
-  color: #43896B;
+  color: var(--color-legacy);
   font-size: 1.125rem;
   line-height: 1.75rem;
 }
@@ -13336,10 +13394,12 @@ h6 {
 }
 
 .pdf-viewer__toolbar {
-  background: linear-gradient(to right, #43896B, #357a5e);
+  background: linear-gradient(to right, var(--color-legacy), color-mix(in srgb, var(--color-legacy), #000 15%));
   color: white;
   padding: 0.75rem 0.5rem;
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
   border-top-left-radius: 0.75rem;
@@ -13384,6 +13444,14 @@ h6 {
   .pdf-viewer__toolbar-btn {
     padding: 0.5rem;
   }
+}
+
+/* The largest text on phones: a tighter card and toolbar, so the paging and fullscreen buttons stay on screen */
+@media (max-width: 639px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .scholarly-page__card-inner { padding: 1rem; }
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .pdf-viewer__toolbar { padding-inline: 0.25rem; }
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .pdf-viewer__toolbar-group { gap: 0; }
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .pdf-viewer__toolbar-btn { padding: 0.25rem; }
 }
 
 .pdf-viewer__toolbar-btn:hover {
@@ -15014,7 +15082,7 @@ h6 {
   width: 3rem;
   height: 3rem;
   border-radius: 9999px;
-  border-bottom: 2px solid #43896B;
+  border-bottom: 2px solid var(--color-legacy);
   margin: 0 auto 1rem;
   animation: index-spin 1s linear infinite;
 }
@@ -15027,10 +15095,10 @@ h6 {
    MANUSCRIPTS HERO
    ================================================================ */
 
+/* On the page backdrop */
 .manuscripts-hero {
   padding-top: 7rem;
   padding-bottom: 1.5rem;
-  background-color: var(--color-parchment);
 }
 
 @media (min-width: 1024px) {
@@ -15213,7 +15281,7 @@ h6 {
 .service-card__gradient-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, #43896B, rgba(67, 137, 107, 0.8));
+  background: linear-gradient(to top, var(--color-legacy), color-mix(in srgb, var(--color-legacy) 80%, transparent));
   opacity: 0.8;
   transition: opacity 0.5s ease;
 }
@@ -15231,7 +15299,7 @@ h6 {
   vertical-align: super;
   margin-left: 0.25rem;
   margin-right: 0.25rem;
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 /* ================================================================
@@ -15328,7 +15396,7 @@ h6 {
 .timeline-wrapper__subtitle {
   font-family: var(--font-body);
   font-size: 0.875rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   max-width: 42rem;
 }
 
@@ -15434,7 +15502,7 @@ h6 {
 .timeline-wrapper__help-box {
   margin-top: 1.5rem;
   padding: 1rem;
-  background-color: var(--color-cream);
+  background-color: #ffffff;
   border: 1px solid var(--color-stone);
 }
 
@@ -15517,7 +15585,7 @@ h6 {
 .listing-grid-card__toc-heading {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #43896B;
+  color: var(--color-legacy);
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -15560,7 +15628,7 @@ h6 {
 }
 
 .group:hover .listing-grid-card__title {
-  color: #43896B;
+  color: var(--color-legacy);
 }
 
 .listing-grid-card__tags-row {
@@ -15623,15 +15691,15 @@ h6 {
   padding: 0.25rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 500;
-  background-color: rgba(67, 137, 107, 0.1);
-  color: #43896B;
+  background-color: color-mix(in srgb, var(--color-legacy) 10%, transparent);
+  color: var(--color-legacy);
   border-radius: 9999px;
-  border: 1px solid rgba(67, 137, 107, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-legacy) 20%, transparent);
   transition: background-color 0.2s ease;
 }
 
 .oration-detail__tag:hover {
-  background-color: rgba(67, 137, 107, 0.2);
+  background-color: color-mix(in srgb, var(--color-legacy) 20%, transparent);
 }
 
 .oration-detail__main-section {
@@ -15651,7 +15719,7 @@ h6 {
   border-radius: 0.5rem;
   padding: 1.5rem;
   margin-bottom: 1rem;
-  border-right: 4px solid #43896B;
+  border-right: 4px solid var(--color-legacy);
 }
 
 .oration-detail__arabic-block-inner {
@@ -15688,7 +15756,7 @@ h6 {
 }
 
 .oration-detail__paragraph {
-  border-left: 4px solid #43896B;
+  border-left: 4px solid var(--color-legacy);
   padding-left: 1.5rem;
 }
 
@@ -15753,66 +15821,6 @@ h6 {
 @media (min-width: 1024px) {
   .contact-hero {
     padding-top: 9rem;
-  }
-}
-
-.contact-hero__corner {
-  position: absolute;
-  width: 4rem;
-  height: 4rem;
-  border-color: rgba(184, 149, 107, 0.3);
-}
-
-.contact-hero__corner--top-left {
-  top: 8rem;
-  left: 2rem;
-  border-left-width: 1px;
-  border-left-style: solid;
-  border-top-width: 1px;
-  border-top-style: solid;
-}
-
-.contact-hero__corner--top-right {
-  top: 8rem;
-  right: 2rem;
-  border-right-width: 1px;
-  border-right-style: solid;
-  border-top-width: 1px;
-  border-top-style: solid;
-}
-
-.contact-hero__corner--bottom-left {
-  bottom: 2rem;
-  left: 2rem;
-  border-left-width: 1px;
-  border-left-style: solid;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-}
-
-.contact-hero__corner--bottom-right {
-  bottom: 2rem;
-  right: 2rem;
-  border-right-width: 1px;
-  border-right-style: solid;
-  border-bottom-width: 1px;
-  border-bottom-style: solid;
-}
-
-@media (min-width: 1024px) {
-  .contact-hero__corner--top-left {
-    top: 9rem;
-    left: 3rem;
-  }
-  .contact-hero__corner--top-right {
-    top: 9rem;
-    right: 3rem;
-  }
-  .contact-hero__corner--bottom-left {
-    left: 3rem;
-  }
-  .contact-hero__corner--bottom-right {
-    right: 3rem;
   }
 }
 
@@ -16340,6 +16348,7 @@ ul.about-prose__body {
 }
 
 .about-prose__link {
+  overflow-wrap: anywhere; /* Bare URLs break rather than run off a phone */
   color: var(--color-primary);
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
@@ -16411,17 +16420,10 @@ ul.about-prose__body {
 }
 
 /* ================================================================
-   HOME HERO - Edition picker
-   ================================================================ */
-.hero-edition-picker {
-  margin: 0 auto 2.5rem;
-}
-
-/* ================================================================
    MANUSCRIPT INFORMATION (/manuscripts/information)
    ================================================================ */
+/* On the page backdrop */
 .ms-info {
-  background-color: var(--color-parchment);
   padding: 1rem 0 4rem;
 }
 
@@ -16458,13 +16460,13 @@ ul.about-prose__body {
 
 .ms-info__grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
 
 @media (min-width: 1024px) {
   .ms-info__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
   }
 }
@@ -16507,6 +16509,7 @@ ul.about-prose__body {
 
 .ms-info__card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
@@ -16516,9 +16519,22 @@ ul.about-prose__body {
 }
 
 .ms-info__card-title {
+  min-width: 0;
   font-family: var(--font-display);
   font-size: 1.375rem;
   color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Phones: the padding and the title give way before a long name would overflow the card */
+@media (max-width: 639px) {
+  .ms-info__card {
+    padding: min(1.5rem, 7.5vw);
+  }
+
+  .ms-info__card-title {
+    font-size: min(1.375rem, 7vw);
+  }
 }
 
 .ms-info__sigla {
@@ -16558,7 +16574,7 @@ ul.about-prose__body {
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
   margin-bottom: 0.125rem;
 }
 
@@ -16902,7 +16918,7 @@ ul.about-prose__body {
 .content-page__toc {
   margin-bottom: 1.5rem;
   padding: 1.5rem;
-  background: var(--color-cream);
+  background: #ffffff;
   border: 1px solid var(--color-stone);
   border-left: 3px solid var(--color-accent);
 }
@@ -17063,15 +17079,6 @@ ul.about-prose__body {
   text-transform: uppercase;
   color: var(--color-accent-dark);
   margin-bottom: 0.75rem;
-}
-
-.edition-picker__label {
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-accent-dark);
 }
 
 /* Details page: jump-to-number select and audio/actions toolbar */
@@ -17599,7 +17606,7 @@ ul.about-prose__body {
   text-align: center;
   font-family: var(--font-body);
   font-size: 0.875rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 /* Sources pages have no hero in loading/error/detail states: clear the fixed header */
@@ -17720,6 +17727,19 @@ ul.about-prose__body {
 }
 @media (min-width: 1024px) {
   .toc-page__entries { grid-template-columns: repeat(4, 1fr); }
+}
+/* Larger text: fewer columns that may shrink, so long words ("misappropriating") never widen the page */
+@media (min-width: 768px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .toc-page__entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .toc-page__entries { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  html[data-text-size="xl"] .toc-page__entries { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1440px) {
+  html[data-text-size="xxl"] .toc-page__entries { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .toc-page__entry {
   display: flex;
@@ -18284,7 +18304,8 @@ ul.about-prose__body {
 /* ── Manuscript picker: first-page thumbnails ── */
 .mss-picker {
   padding: 0.625rem 1rem 0.75rem;
-  background: var(--color-cream);
+  /* A lighter band that lets the page backdrop show through */
+  background: color-mix(in srgb, var(--color-cream) 55%, transparent);
   border-bottom: 1px solid var(--color-stone);
 }
 
@@ -18316,7 +18337,7 @@ ul.about-prose__body {
 }
 
 .mss-picker__hint {
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .mss-picker__notice {
@@ -18358,7 +18379,7 @@ ul.about-prose__body {
 
 .mss-card__main:focus-visible,
 .mss-card__compare:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -18659,8 +18680,11 @@ ul.about-prose__body {
   outline: none;
 }
 
+/* As on .ui-button, the clear outline is the ring in Windows contrast themes, which drop shadows */
 .mss-pane__stage:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--color-accent);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
 }
 
 .mss-pane__stage--empty {
@@ -19225,147 +19249,141 @@ ul.about-prose__body {
   }
 }
 
-.ms-hub-hero {
-  padding: calc(5rem + 2px + 3.5rem) 1.5rem 2.5rem;
-  text-align: center;
+/* Head: the title, with the ways into the viewer beside it, so the collection starts high on the page */
+.ms-hub-head {
+  padding: calc(5rem + 2px + 2rem) 0 1.5rem;
 }
 
 @media (min-width: 1024px) {
-  .ms-hub-hero {
-    padding-top: calc(6rem + 2px + 4.5rem);
-    padding-bottom: 3.5rem;
+  .ms-hub-head {
+    padding-top: calc(6rem + 2px + 2.5rem);
+    padding-bottom: 2rem;
   }
 }
 
-.ms-hub-hero__inner {
-  max-width: 46rem;
-  margin: 0 auto;
+.ms-hub-head__layout {
+  display: grid;
+  gap: 1.5rem;
 }
 
-.ms-hub-hero__eyebrow {
-  margin-bottom: 1rem;
+/* Side by side from 62.5rem at the reader's text size (1000px at the default), so larger text
+   stacks the title above the ways instead of squeezing it */
+.ms-hub-head {
+  container: ms-hub-head / inline-size;
+}
+
+@container ms-hub-head (min-width: 62.5rem) {
+  .ms-hub-head__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    align-items: center;
+    gap: 3.5rem;
+  }
+}
+
+.ms-hub-head__eyebrow {
+  margin-bottom: 0.75rem;
   font-size: 0.75rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--color-accent-dark);
+  color: var(--color-label);
 }
 
-.ms-hub-hero__title {
+.ms-hub-head__title {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-size: clamp(2.125rem, 4.5vw, 3.25rem);
   font-weight: 300;
   line-height: 1.1;
   color: var(--color-ink);
 }
 
-.ms-hub-hero__ornament {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin: 1.5rem 0;
-}
-
-.ms-hub-hero__ornament span {
-  width: 4rem;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--color-accent));
-}
-
-.ms-hub-hero__ornament span:last-child {
-  background: linear-gradient(to left, transparent, var(--color-accent));
-}
-
-.ms-hub-hero__ornament i {
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid var(--color-accent);
-  transform: rotate(45deg);
-}
-
-.ms-hub-hero__lead {
+.ms-hub-head__lead {
+  max-width: 34rem;
+  margin-top: 1rem;
   font-size: 1.0625rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--color-charcoal);
+  text-wrap: balance;
 }
 
-/* Ways to study */
+/* Ways to study: a compact row each. Measured in rem at the reader's text size: below 20rem (a
+   360px phone at the default size, any phone at the largest) the diagrams give way, so the rows stay
+   short and never overflow. */
 .ms-hub-ways {
-  padding-bottom: 3.5rem;
+  container: ms-hub-ways / inline-size;
 }
 
-.ms-hub-ways__grid {
+.ms-hub-ways__list {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-}
-
-@media (min-width: 768px) {
-  .ms-hub-ways__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .ms-hub-way {
-  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  padding: 1.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem 1rem 0.625rem 0.625rem;
   background: #ffffff;
   border: 1px solid var(--color-stone);
-  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .ms-hub-way:hover {
   border-color: var(--color-accent);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(26, 24, 22, 0.08);
+  box-shadow: 0 8px 20px rgba(26, 24, 22, 0.07);
+}
+
+.ms-hub-way:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ms-hub-way__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
 }
 
 .ms-hub-way__title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
   color: var(--color-ink);
 }
 
 .ms-hub-way__desc {
-  flex: 1;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--color-warm-gray);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
 }
 
-.ms-hub-way__action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-primary);
-}
-
-.ms-hub-way__action svg {
+.ms-hub-way__arrow {
+  flex-shrink: 0;
   width: 1rem;
   height: 1rem;
+  color: var(--color-primary);
   transition: transform 0.3s ease;
 }
 
-.ms-hub-way:hover .ms-hub-way__action svg {
+.ms-hub-way:hover .ms-hub-way__arrow {
   transform: translateX(3px);
 }
 
 /* Small page diagrams */
 .ms-hub-way__art {
   display: flex;
+  flex-shrink: 0;
   align-items: stretch;
   justify-content: center;
-  gap: 0.625rem;
-  height: 7.5rem;
-  margin-bottom: 0.75rem;
-  padding: 1rem;
+  gap: 0.25rem;
+  width: 4.75rem;
+  height: 3.5rem;
+  padding: 0.375rem;
   background: var(--color-parchment);
   border: 1px solid var(--color-stone);
 }
@@ -19375,18 +19393,18 @@ ul.about-prose__body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.35rem;
-  width: 4rem;
-  padding: 0.5rem 0.5rem;
+  gap: 0.2rem;
+  width: 1.75rem;
+  padding: 0.25rem;
   background: #f3e9d2;
   border: 1px solid #d9c9a6;
-  box-shadow: 0 3px 8px rgba(26, 24, 22, 0.12);
+  box-shadow: 0 2px 5px rgba(26, 24, 22, 0.12);
   transition: transform 0.3s ease;
 }
 
 .ms-hub-way__page i {
   display: block;
-  height: 2px;
+  height: 1px;
   background: rgba(26, 24, 22, 0.45);
 }
 
@@ -19396,14 +19414,14 @@ ul.about-prose__body {
 }
 
 .ms-hub-way__text {
-  width: 4.75rem;
+  width: 2rem;
   background: #ffffff;
   border-color: var(--color-stone);
 }
 
 .ms-hub-way__text i {
   display: block;
-  height: 2px;
+  height: 1px;
   background: var(--color-primary);
   opacity: 0.55;
 }
@@ -19422,19 +19440,28 @@ ul.about-prose__body {
 }
 
 .ms-hub-way:hover .ms-hub-way__art--compare .ms-hub-way__page:first-child {
-  transform: rotate(-4deg) translateX(-3px);
+  transform: rotate(-4deg) translateX(-2px);
 }
 
 .ms-hub-way:hover .ms-hub-way__art--compare .ms-hub-way__page:last-child {
-  transform: rotate(4deg) translateX(3px);
+  transform: rotate(4deg) translateX(2px);
 }
 
+@container ms-hub-ways (max-width: 20rem) {
+  .ms-hub-way__art {
+    display: none;
+  }
+}
 
 /* Collection */
 .ms-hub-collection {
-  padding: 3.5rem 0 5rem;
-  background: var(--color-cream);
-  border-top: 1px solid var(--color-stone);
+  padding: 1.25rem 0 4rem;
+}
+
+@media (min-width: 1024px) {
+  .ms-hub-collection {
+    padding-top: 1.75rem;
+  }
 }
 
 .ms-hub-collection__head {
@@ -19454,7 +19481,7 @@ ul.about-prose__body {
 
 .ms-hub-collection__lead {
   margin-top: 0.375rem;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .ms-hub-collection__more {
@@ -19483,7 +19510,8 @@ ul.about-prose__body {
 
 .ms-hub-collection__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  /* One column wherever 13.5rem is wider than the space (small phones at large text) */
+  grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 100%), 1fr));
   gap: 1.25rem;
 }
 
@@ -19558,7 +19586,7 @@ ul.about-prose__body {
 
 .ms-col-card__fact--muted {
   font-style: italic;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .ms-col-card__cta {
@@ -19607,7 +19635,7 @@ ul.about-prose__body {
   font-size: 0.6875rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .ms-hub-collection__also-list {
@@ -19625,7 +19653,7 @@ ul.about-prose__body {
 }
 
 .ms-hub-collection__status {
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 /* Phones (and landscape phones): let the viewer scroll as a page and give the page image most of the screen */
@@ -19699,7 +19727,7 @@ ul.about-prose__body {
   font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .mss-picker__cards {
@@ -19856,7 +19884,7 @@ ul.about-prose__body {
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 /* A page image that failed to load */
@@ -20006,6 +20034,7 @@ ul.about-prose__body {
 
 .ms-hub-details__toggle {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem;
@@ -20025,8 +20054,10 @@ ul.about-prose__body {
   outline-offset: -2px;
 }
 
+/* Show goes under the text rather than squeeze it below 9rem (phones at large text) */
 .ms-hub-details__text {
   display: flex;
+  flex: 1 1 9rem;
   flex-direction: column;
   gap: 0.25rem;
   min-width: 0;
@@ -20042,7 +20073,7 @@ ul.about-prose__body {
 .ms-hub-details__desc {
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--color-warm-gray);
+  color: var(--color-text-muted);
 }
 
 .ms-hub-details__action {
@@ -20086,6 +20117,12 @@ ul.about-prose__body {
   }
 }
 
+@media (max-width: 639px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .ms-hub-details__panel {
+    padding-inline: 0;
+  }
+}
+
 /* The catalogue embedded in that section (the full page wraps it in .ms-info) */
 .ms-info__embedded--centered {
   display: flex;
@@ -20096,4 +20133,3340 @@ ul.about-prose__body {
 
 .ms-info__embedded .ms-info__error {
   padding: 2rem 0;
+}
+
+/* ================================================================
+   DISPLAY SETTINGS - the header gear (text size, colour-blind palette,
+   high contrast). app/utils/display-settings.ts sets these attributes
+   on <html>; an inline script applies saved choices before first paint.
+   ================================================================ */
+
+/* Text size: almost everything is sized in rem, so it follows the root size */
+html[data-text-size="sm"] { font-size: 87.5%; }
+html[data-text-size="lg"] { font-size: 112.5%; }
+html[data-text-size="xl"] { font-size: 125%; }
+html[data-text-size="xxl"] { font-size: 150%; }
+
+/* Colour-blind friendly: blue and orange stay distinct for red-green colour blindness
+   (and are clearer than green and gold for most other types) */
+html[data-palette="cvd"] {
+  --color-primary: #0B5C93;
+  --color-primary-dark: #073F66;
+  --color-accent: #B35900;
+  --color-accent-light: #E8A45C;
+  --color-accent-dark: #8F4700;
+  --color-label: var(--color-accent-dark);
+  --focus-ring: var(--color-accent-dark);
+  --color-legacy: #0B5C93;
+}
+
+/* High contrast: black text, white backgrounds, borders that stand out */
+html[data-contrast="high"] {
+  --color-primary: #0E3A28;
+  --color-primary-dark: #06241A;
+  --color-accent: #6B4A1E;
+  --color-accent-light: #8C6A3A;
+  --color-accent-dark: #4D3412;
+  --color-label: var(--color-accent-dark);
+  --focus-ring: #000000;
+  --color-legacy: #0E3A28;
+  --color-cream: #FFFFFF;
+  --color-parchment: #FFFFFF;
+  --color-stone: #8C857D;
+  --color-warm-gray: #3B3631;
+  --color-text-muted: #2A2622;
+  --color-charcoal: #000000;
+  --color-ink: #000000;
+}
+
+html[data-contrast="high"][data-palette="cvd"] {
+  --color-primary: #003D66;
+  --color-primary-dark: #00263F;
+  --color-accent: #8A3A00;
+  --color-accent-light: #B35900;
+  --color-accent-dark: #632900;
+  --color-legacy: #003D66;
+}
+
+html[data-contrast="high"] body {
+  background: #ffffff;
+  color: #000000;
+}
+
+html[data-contrast="high"] :focus-visible {
+  outline: 3px solid var(--focus-ring) !important;
+  outline-offset: 2px;
+}
+
+/* On the dark panels the focus ring is white */
+html[data-contrast="high"] :is(.footer, .saying-day, .section-dark, .source-detail__header, .contact-hero, .pdf-viewer__toolbar, .static-page__hero) {
+  --focus-ring: #ffffff;
+}
+
+/* Dark-green panels keep a light gold accent in the modes, as the saying for today does */
+html:is([data-contrast="high"], [data-palette="cvd"]) :is(.footer, .source-detail__header) {
+  --color-accent: #f2d7a6;
+  --color-accent-light: #f2d7a6;
+}
+
+/* The footer's faint text is solid white in high contrast */
+html[data-contrast="high"] .footer :is(.footer__nav-heading, .footer__nav-link, .footer__copyright, .footer__bottom-link, .footer__credit, .footer__brand-subtitle, .footer__description, .footer__est-text) {
+  color: #ffffff;
+}
+
+/* Accent-filled tags and highlights stay light behind dark text */
+html[data-contrast="high"] .index-detail__highlight {
+  color: #000000;
+  background: #ffe27a;
+}
+
+html[data-palette="cvd"]:not([data-contrast="high"]) :is(.index-detail__highlight, .index-detail__tag--accent) {
+  background: #f6d2a8;
+}
+
+/* Chips that use the border colour as their background keep a light fill with dark text */
+html[data-contrast="high"] :is(.alphabet-chip--inactive:hover, .index-detail__tag--para, .index-detail__tag--accent) {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: inset 0 0 0 1px #000000;
+}
+
+/* Large text: the full menu needs more room, so the menu button stays on wider screens */
+.header__mobile-nav--open {
+  max-height: calc(100vh - 5rem - 2px);
+  max-height: calc(100dvh - 5rem - 2px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 1024px) {
+  .header__mobile-nav--open {
+    max-height: calc(100vh - 6rem - 2px);
+    max-height: calc(100dvh - 6rem - 2px);
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1535px) {
+  html[data-text-size="xl"] .header__nav { display: none; }
+  html[data-text-size="xl"] .header__menu-btn { display: flex; }
+  html[data-text-size="xl"] .header__mobile-nav { display: block; }
+}
+
+@media (min-width: 1280px) and (max-width: 1919px) {
+  html[data-text-size="xxl"] .header__nav { display: none; }
+  html[data-text-size="xxl"] .header__menu-btn { display: flex; }
+  html[data-text-size="xxl"] .header__mobile-nav { display: block; }
+}
+
+@media (min-width: 1280px) and (max-width: 1365px) {
+  html[data-text-size="lg"] .header__nav { display: none; }
+  html[data-text-size="lg"] .header__menu-btn { display: flex; }
+  html[data-text-size="lg"] .header__mobile-nav { display: block; }
+}
+
+/* Largest text below 800px: the Search and Sign in labels don't fit beside the logo, so those
+   buttons show only their icons, as on phones (their aria-labels still name them) */
+@media (min-width: 640px) and (max-width: 799px) {
+  html[data-text-size="xxl"] :is(.header__search-label, .header__account-label) {
+    display: none;
+  }
+}
+
+/* Extra-large text at 640-679px: the same, for the same reason */
+@media (min-width: 640px) and (max-width: 679px) {
+  html[data-text-size="xl"] :is(.header__search-label, .header__account-label) {
+    display: none;
+  }
+}
+
+/* Largest text on phones under 400px: tighter icon buttons, so the menu button stays on screen */
+@media (max-width: 399px) {
+  html[data-text-size="xxl"] :is(.header__settings-btn, .header__account-btn, .header__search-btn, .header__menu-btn) {
+    width: 1.75rem;
+    min-width: 0;
+    height: 1.75rem;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* The gear */
+/* The panels open from the header's button group, so they line up with its right edge */
+.header__actions {
+  position: relative;
+}
+
+.header__settings-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-primary);
+  background-color: rgba(45, 90, 71, 0.1);
+  border-radius: 2px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header__settings-btn:hover,
+.header__settings-btn--open {
+  color: #ffffff;
+  background-color: var(--color-primary);
+}
+
+.header__settings-icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.4s ease;
+}
+
+.header__settings-btn--open .header__settings-icon {
+  transform: rotate(60deg);
+}
+
+/* A dot on the gear when something other than the defaults is on */
+.header__settings-dot {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* The panel. It opens from the same corner as the account menu, and sits above it if both are open,
+   as focus moves into the settings */
+.display-settings__panel {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  right: 0;
+  z-index: 61;
+  width: 21rem;
+  max-width: calc(100vw - 3rem);
+  max-height: calc(100vh - 6.5rem);
+  max-height: calc(100dvh - 6.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.25rem 1.125rem;
+  color: var(--color-charcoal);
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+  border-top: 2px solid var(--color-accent);
+  box-shadow: 0 18px 44px rgba(26, 24, 22, 0.16);
+  animation: display-settings-in 0.18s ease-out;
+}
+
+@keyframes display-settings-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Phones: a sheet across the width of the screen, under the header */
+@media (max-width: 639px) {
+  .display-settings__panel {
+    position: fixed;
+    top: 5.25rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+  }
+}
+
+.display-settings__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.display-settings__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--color-ink);
+}
+
+.display-settings__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-warm-gray);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.display-settings__close:hover {
+  color: var(--color-primary);
+  background: rgba(45, 90, 71, 0.08);
+}
+
+.display-settings__close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.display-settings__section {
+  margin: 0;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--color-stone);
+}
+
+.display-settings__label {
+  margin-bottom: 0.625rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.display-settings__sizes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--color-stone);
+}
+
+.display-settings__size {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 2.75rem;
+  padding-bottom: 0.4rem;
+  font-family: var(--font-display);
+  line-height: 1;
+  color: var(--color-charcoal);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.display-settings__size + .display-settings__size {
+  border-left: 1px solid var(--color-stone);
+}
+
+.display-settings__size:hover {
+  background: rgba(45, 90, 71, 0.06);
+}
+
+.display-settings__size--active,
+.display-settings__size--active:hover {
+  color: #ffffff;
+  background: var(--color-primary);
+}
+
+.display-settings__size:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.display-settings__hint {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.display-settings__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.display-settings__row-title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.display-settings__row-desc {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* The outline keeps the switch visible when it is off: the grey fill alone barely shows on white */
+.display-settings__switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin-top: 0.125rem;
+  background: var(--color-stone);
+  border: 1px solid var(--color-text-muted);
+  border-radius: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.display-settings__switch[aria-checked="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.display-settings__switch:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* 1px in from the old offsets, for the border */
+.display-settings__switch-thumb {
+  position: absolute;
+  top: calc(0.1875rem - 1px);
+  left: calc(0.1875rem - 1px);
+  width: 1.125rem;
+  height: 1.125rem;
+  background: #ffffff;
+  border-radius: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.display-settings__switch[aria-checked="true"] .display-settings__switch-thumb {
+  transform: translateX(1.25rem);
+}
+
+.display-settings__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--color-stone);
+}
+
+.display-settings__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.display-settings__reset svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.display-settings__reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.display-settings__reset:not(:disabled):hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.display-settings__saved {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* Windows contrast themes replace the fills and drop the shadows, so the switches and the chosen
+   text size are drawn in system colours: a filled thumb when off, a highlighted track when on */
+@media (forced-colors: active) {
+  html[data-contrast="high"] .display-settings__switch:focus-visible {
+    outline-color: CanvasText !important;
+  }
+
+  .display-settings__switch-thumb {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+
+  .display-settings__switch[aria-checked="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .display-settings__switch[aria-checked="true"] .display-settings__switch-thumb {
+    background: HighlightText;
+  }
+
+  .display-settings__sizes .display-settings__size--active,
+  .display-settings__sizes .display-settings__size--active:hover {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .display-settings__switch:focus-visible,
+  .display-settings__size:has(input:focus-visible) {
+    outline-color: CanvasText;
+  }
+}
+
+/* Readers who ask for less motion: the panels open in place, and the page jumps rather than glides */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .display-settings__panel {
+    animation: none;
+  }
+
+  .header__settings-icon {
+    transition: none;
+  }
+}
+
+/* ================================================================
+   HOME - ornaments (app/components/ornaments.tsx), the edition
+   chooser, the content cards and the saying for today
+   ================================================================ */
+
+/* Ornaments */
+.ornament-lattice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ornament-medallion,
+.ornament-star {
+  display: block;
+}
+
+/* A border band with a medallion, between sections */
+.ornament-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  color: var(--color-accent);
+  pointer-events: none;
+}
+
+/* Two mirrored halves meeting at the centre, each fading towards its outer end */
+.ornament-band {
+  display: flex;
+  height: 24px;
+  pointer-events: none;
+}
+
+.ornament-chain {
+  display: block;
+  width: 50%;
+  height: 24px;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent);
+  mask-image: linear-gradient(90deg, #000 40%, transparent);
+}
+
+.ornament-chain--left {
+  transform: scaleX(-1);
+}
+
+.ornament-divider__band {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  opacity: 0.6;
+}
+
+.ornament-divider__medallion {
+  position: relative;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0.3rem;
+  background: var(--ornament-bg, var(--color-parchment));
+  border-radius: 50%;
+}
+
+.ornament-divider__medallion svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The edition chooser above the cards: one quiet row of options and a line about the chosen one */
+.edition-chooser.hero-edition-picker {
+  margin-bottom: 1.5rem;
+}
+
+.edition-chooser {
+  max-width: 54rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.edition-chooser--loading {
+  min-height: 4.25rem;
+}
+
+.edition-chooser__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.edition-chooser__label {
+  margin-right: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.edition-chooser__option {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--color-charcoal);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-stone);
+  border-radius: 0;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.edition-chooser__option:hover {
+  color: var(--color-primary);
+  border-color: var(--color-accent);
+}
+
+.edition-chooser__option--active,
+.edition-chooser__option--active:hover {
+  color: #ffffff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.edition-chooser__option:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Windows contrast themes drop the fill, so the chosen edition is highlighted in system colours */
+@media (forced-colors: active) {
+  .edition-chooser__option--active,
+  .edition-chooser__option--active:hover {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .edition-chooser__option:has(input:focus-visible) {
+    outline-color: CanvasText;
+  }
+}
+
+.edition-chooser__status {
+  max-width: 40rem;
+  margin: 0.5rem auto 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.edition-chooser__short {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Content cards: a star medallion behind the calligraphy, and the chosen edition's count */
+.hero-content-card {
+  isolation: isolate;
+}
+
+.hero-content-card-medallion {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  z-index: -1;
+  width: 7.5rem;
+  height: 7.5rem;
+  color: var(--color-accent);
+  opacity: 0.22;
+  transform: translateX(-50%);
+  transition: transform 0.8s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.group:hover .hero-content-card-medallion {
+  opacity: 0.38;
+  transform: translateX(-50%) rotate(22.5deg);
+}
+
+.hero-content-card-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 1.5rem;
+  margin-top: 0.375rem;
+}
+
+.hero-content-card-count__num {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+/* The "Explore" line that appears on hover sits closer under the count */
+.hero-content-card .hero-hover-indicator {
+  margin-top: 0.625rem;
+}
+
+.hero-content-card-count__label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.hero-content-card-count--changed {
+  animation: hero-count-in 0.6s ease both;
+}
+
+@keyframes hero-count-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The cards glow briefly in gold when the edition changes */
+.hero-content-card-flash {
+  position: absolute;
+  inset: -1px;
+  opacity: 0;
+  border: 2px solid var(--color-accent);
+  pointer-events: none;
+  animation: hero-card-flash 1.4s ease-out forwards;
+}
+
+@keyframes hero-card-flash {
+  0% { opacity: 0; box-shadow: 0 0 0 0 rgba(184, 149, 107, 0); }
+  20% { opacity: 1; box-shadow: 0 0 0 6px rgba(184, 149, 107, 0.22); }
+  100% { opacity: 0; box-shadow: 0 0 0 10px rgba(184, 149, 107, 0); }
+}
+
+/* A type the chosen edition has none of yet: the card can't be opened, so it doesn't lift on hover */
+.hero-content-card--empty:hover {
+  border-color: var(--color-stone);
+  box-shadow: none;
+  transform: none;
+}
+
+.hero-content-card--empty .hero-content-card-calligraphy {
+  opacity: 0.6;
+}
+
+/* The listing page's message in place of the list, when the chosen edition has none of the type yet
+   (in the HOME block with the card above, as both come from the edition choice) */
+.content-page__empty {
+  padding: 3rem 1.5rem;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+}
+
+/* A saying for today */
+.saying-day {
+  --saying-accent: var(--color-accent-light);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 4.5rem 1.5rem 4rem;
+  color: #f5f1eb;
+  background: var(--color-primary-dark);
+}
+
+/* Light gold that stays readable on the darker high-contrast green */
+html[data-contrast="high"] .saying-day {
+  --saying-accent: #f2d7a6;
+}
+
+/* Focus rings in the same light gold, which shows on the dark band in either palette
+   (high contrast keeps its white ring) */
+.saying-day {
+  --focus-ring: var(--saying-accent);
+}
+
+.saying-day__lattice {
+  z-index: -1;
+  color: var(--saying-accent);
+  opacity: 0.07;
+}
+
+.saying-day__inner {
+  position: relative;
+  max-width: 50rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.saying-day__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  color: var(--saying-accent);
+}
+
+.saying-day__rule {
+  flex: 0 1 5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.7;
+}
+
+.saying-day__rule:last-child {
+  background: linear-gradient(270deg, transparent, currentColor);
+}
+
+.saying-day__star {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.saying-day__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: inherit;
+}
+
+.saying-day__title-ar {
+  font-family: 'UthmanTaha', serif;
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--saying-accent);
+}
+
+.saying-day__title-en {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(245, 241, 235, 0.8);
+}
+
+.saying-day__body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 12rem;
+}
+
+.saying-day__figure {
+  margin: 0;
+  animation: saying-day-in 0.7s ease backwards;
+  transition: opacity 0.2s ease;
+}
+
+.saying-day__figure--loading {
+  opacity: 0.45;
+}
+
+@keyframes saying-day-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.saying-day__arabic,
+.saying-day__english {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+.saying-day__arabic {
+  font-family: 'UthmanTaha', serif;
+  font-size: clamp(1.5rem, 3.2vw, 2.125rem);
+  line-height: 2;
+  color: #ffffff;
+}
+
+.saying-day__english {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  font-style: italic;
+  line-height: 1.6;
+  color: rgba(245, 241, 235, 0.92);
+}
+
+.saying-day__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--saying-accent);
+}
+
+.saying-day__note {
+  flex-basis: 100%;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: rgba(245, 241, 235, 0.75);
+}
+
+.saying-day__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 2rem;
+}
+
+.saying-day__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+  border-bottom: 1px solid var(--saying-accent);
+}
+
+.saying-day__link svg {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 0.3s ease;
+}
+
+.saying-day__link:hover svg {
+  transform: translateX(3px);
+}
+
+.saying-day__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--saying-accent);
+  border: 1px solid currentColor;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  /* Brought into view (after "Try again") with room for its focus ring, not flush with the screen's edge */
+  scroll-margin-block: 6rem 1rem;
+}
+
+.saying-day__button:hover:not([aria-disabled="true"]) {
+  color: var(--color-primary-dark);
+  background: var(--saying-accent);
+}
+
+.saying-day__button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.saying-day__button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.saying-day__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  color: rgba(245, 241, 235, 0.85);
+}
+
+/* Under the saying on screen, when the next one couldn't be loaded */
+.saying-day__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: rgba(245, 241, 235, 0.85);
+}
+
+.saying-day__spinner {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--saying-accent);
+  animation: saying-day-spin 1s linear infinite;
+}
+
+@keyframes saying-day-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* About: a border band across the top and an Arabic label */
+.about-divider {
+  position: absolute;
+  top: 1.75rem;
+  left: 0;
+  right: 0;
+  --ornament-bg: var(--color-parchment);
+}
+
+.section-label-ar {
+  margin-left: 0.875rem;
+  font-family: 'UthmanTaha', serif;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-label);
+  vertical-align: middle;
+  /* On a narrow screen the phrase moves down whole, rather than splitting between its words */
+  white-space: nowrap;
+}
+
+/* Footer: a band of stars under the top rule */
+.footer__band {
+  position: relative;
+  height: 28px;
+  color: var(--color-accent);
+  opacity: 0.3;
+  border-bottom: 1px solid rgba(184, 149, 107, 0.4);
+}
+
+/* Readers who ask for less motion get the changes without the movement */
+@media (prefers-reduced-motion: reduce) {
+  .hero-content-card-flash,
+  .hero-content-card-count--changed,
+  .saying-day__figure {
+    animation: none;
+  }
+
+  .group:hover .hero-content-card-medallion {
+    transform: translateX(-50%);
+  }
+}
+
+/* Below the hero image (edition, cards, Raḍī's links), on the page backdrop */
+.hero-lower {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-cream);
+}
+
+.hero-lower .hero-cards-section,
+.hero-lower .hero-radi-section {
+  background-color: transparent;
+}
+
+/* ================================================================
+   SEARCH - the header's search box and the /search page
+   ================================================================ */
+
+/* The placeholder stays while the box is focused, only lighter, until something is typed */
+.header__search-input::placeholder {
+  transition: color 0.2s ease;
+}
+
+.header__search-input:focus::placeholder {
+  color: rgba(154, 145, 137, 0.5);
+}
+
+/* High contrast: lighter than unfocused, but drawn from the mode's darker grey so it stays readable
+   (the /search box below too) */
+html[data-contrast="high"] :is(.header__search-input, .search-page__input):focus::placeholder {
+  color: color-mix(in srgb, var(--color-warm-gray) 75%, transparent);
+}
+
+/* Browsers' own clear buttons and search styling get in the way of the design */
+.header__search-input::-webkit-search-cancel-button,
+.search-page__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.header__search-row {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-stone);
+  transition: border-color 0.2s ease;
+}
+
+.header__search-row:focus-within {
+  border-bottom-color: var(--color-primary);
+}
+
+.header__search-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  color: #ffffff;
+  background: var(--color-primary);
+  border-radius: 2px;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.header__search-submit:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.header__search-submit:not(:disabled):hover {
+  background: var(--color-primary-dark);
+}
+
+.header__search-hint {
+  margin-top: 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+/* The results page */
+.search-page {
+  min-height: 70vh;
+  padding: calc(5rem + 2px + 3rem) 1.5rem 5rem;
+  background: var(--color-cream);
+}
+
+@media (min-width: 1024px) {
+  .search-page {
+    padding-top: calc(6rem + 2px + 3.5rem);
+  }
+}
+
+.search-page__hero {
+  max-width: 48rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.search-page__eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.search-page__title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 4vw, 2.75rem);
+  line-height: 1.15;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.search-page__query {
+  font-style: italic;
+  color: var(--color-primary);
+}
+
+.search-page__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  margin: 1rem 0 1.75rem;
+  color: var(--color-accent);
+}
+
+.search-page__ornament span {
+  width: 4rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent));
+}
+
+.search-page__ornament span:last-child {
+  background: linear-gradient(270deg, transparent, var(--color-accent));
+}
+
+.search-page__star {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.search-page__form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-page__form:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(45, 90, 71, 0.12);
+}
+
+.search-page__form-icon {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-warm-gray);
+}
+
+.search-page__input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  color: var(--color-charcoal);
+  background: transparent;
+  outline: none;
+}
+
+.search-page__input::placeholder {
+  color: var(--color-warm-gray);
+  transition: color 0.2s ease;
+}
+
+.search-page__input:focus::placeholder {
+  color: rgba(154, 145, 137, 0.5);
+}
+
+.search-page__submit {
+  flex-shrink: 0;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--color-primary);
+  transition: background-color 0.2s ease;
+}
+
+.search-page__submit:hover {
+  background: var(--color-primary-dark);
+}
+
+/* Larger and Largest text on phones: the button goes under the box, which keeps the full width.
+   The padding is evened out so the button sits centred. */
+@media (max-width: 479px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .search-page__form {
+    flex-wrap: wrap;
+    padding-left: 0.5rem;
+  }
+
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .search-page__form-icon {
+    margin-left: 0.5rem;
+  }
+
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .search-page__input {
+    flex-basis: calc(100% - 2.5rem);
+  }
+
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .search-page__submit {
+    flex: 1 0 100%;
+  }
+}
+
+.search-page__editions {
+  margin-top: 1.25rem;
+}
+
+.search-page__results {
+  max-width: 48rem;
+  margin: 2.5rem auto 0;
+}
+
+.search-page__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.search-page__message--loading {
+  flex-direction: row;
+  justify-content: center;
+}
+
+.search-page__spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-primary);
+  animation: saying-day-spin 1s linear infinite;
+}
+
+.search-page__retry,
+.search-page__more {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.search-page__retry:hover,
+.search-page__more:hover {
+  color: #ffffff;
+  background: var(--color-primary);
+}
+
+.search-page__more {
+  display: block;
+  margin: 1.5rem auto 0;
+}
+
+.search-page__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-stone);
+}
+
+.search-page__tab {
+  padding: 0.6rem 0;
+  margin-bottom: -1px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.search-page__tab:hover {
+  color: var(--color-primary);
+}
+
+.search-page__tab--active {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
+}
+
+.search-page__tab-count {
+  margin-left: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+}
+
+.search-page__group-label {
+  margin-bottom: 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.search-page__index-hits {
+  margin-bottom: 1.5rem;
+}
+
+.search-page__index-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.search-page__index-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+  transition: border-color 0.2s ease;
+}
+
+.search-page__index-link:hover {
+  border-color: var(--color-primary);
+}
+
+/* Under the index preview on the All tab, when there are more entries than it shows */
+.search-page__index-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.search-page__index-more:hover {
+  text-decoration-thickness: 2px;
+}
+
+.search-page__index-more svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.search-page__index-kind {
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.search-page__index-word {
+  font-size: 0.875rem;
+  color: var(--color-ink);
+}
+
+.search-page__index-arabic {
+  font-family: 'UthmanTaha', serif;
+  font-size: 1rem;
+  color: var(--color-primary);
+}
+
+.search-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.search-hit__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem 1rem;
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-hit__link:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 18px rgba(26, 24, 22, 0.06);
+}
+
+.search-hit__meta {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.search-hit__para {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.search-hit__heading {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.search-hit__snippet {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-charcoal);
+}
+
+.search-hit__snippet--ar {
+  font-family: 'UthmanTaha', serif;
+  font-size: 1.1875rem;
+  line-height: 2;
+}
+
+.search-hit__snippet mark {
+  padding: 0 0.1em;
+  color: inherit;
+  background: rgba(184, 149, 107, 0.3);
+  border-bottom: 1px solid var(--color-accent);
+}
+
+html[data-palette="cvd"] .search-hit__snippet mark {
+  background: rgba(230, 159, 0, 0.3);
+}
+
+html[data-contrast="high"] .search-hit__snippet mark {
+  background: #ffe27a;
+  border-bottom-color: #000000;
+}
+
+/* Arabic: no side padding, so the mark's edge never comes between a letter and its vowel marks */
+.search-hit__snippet--ar mark {
+  padding: 0;
+}
+
+/* The word or phrase marked on the reading page, where search and index links land: the snippets'
+   mark, without side padding, so the text doesn't shift. It shows over the found paragraph's tint. */
+.highlight-word {
+  color: inherit;
+  background: rgba(184, 149, 107, 0.3);
+  border-bottom: 1px solid var(--color-accent);
+  border-radius: 2px;
+}
+
+html[data-palette="cvd"] .highlight-word {
+  background: rgba(230, 159, 0, 0.3);
+}
+
+html[data-contrast="high"] .highlight-word {
+  color: #000000;
+  background: #ffe27a;
+  border-bottom-color: #000000;
+}
+
+.search-hit__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-end;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.search-hit__go svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform 0.3s ease;
+}
+
+.search-hit__link:hover .search-hit__go svg {
+  transform: translateX(3px);
+}
+
+/* ================================================================
+   ACCOUNTS (Firebase) - the header's account button and menu, and
+   the sign-in dialog (app/components/auth)
+   ================================================================ */
+.header__account-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.6rem;
+  color: var(--color-primary);
+  background-color: rgba(45, 90, 71, 0.1);
+  border-radius: 2px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header__account-btn:hover:not(:disabled, [aria-disabled="true"]) {
+  color: #ffffff;
+  background-color: var(--color-primary);
+}
+
+/* Signing out: the button ignores clicks until it's done, so it doesn't answer the pointer either */
+.header__account-btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.header__account-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.header__account-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.header__account-label {
+  display: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 640px) {
+  .header__account-label {
+    display: inline;
+  }
+}
+
+.header__account-btn--signed-in {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.header__account-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header__account-initials {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* On short screens (a phone on its side at Largest text) the panel scrolls, as the settings panel
+   does: the header is fixed, so scrolling the page can't bring Sign out into view */
+.account-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  right: 0;
+  z-index: 60;
+  width: 15rem;
+  max-width: calc(100vw - 3rem);
+  max-height: calc(100vh - 6.5rem);
+  max-height: calc(100dvh - 6.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0;
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+  border-top: 2px solid var(--color-accent);
+  box-shadow: 0 18px 44px rgba(26, 24, 22, 0.16);
+  animation: display-settings-in 0.18s ease-out;
+}
+
+.account-menu__who {
+  padding: 0.5rem 1rem 0.75rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-stone);
+}
+
+.account-menu__name {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  color: var(--color-ink);
+}
+
+.account-menu__email {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.account-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-charcoal);
+  text-align: left;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.account-menu__item:hover {
+  color: var(--color-primary);
+  background: rgba(45, 90, 71, 0.06);
+}
+
+/* The scrolling panel clips anything drawn outside it, and the items run edge to edge, so their
+   focus rings are drawn just inside them */
+.account-menu__item:focus-visible {
+  outline-offset: -2px;
+}
+
+html[data-contrast="high"] .account-menu__item:focus-visible {
+  outline-offset: -3px;
+}
+
+.account-menu__item svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The sign-in dialog */
+.sign-in {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.sign-in__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 24, 22, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.sign-in__panel {
+  position: relative;
+  width: 100%;
+  max-width: 25rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 2rem 1.75rem 1.5rem;
+  background: var(--color-cream);
+  border: 1px solid var(--color-stone);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+  animation: display-settings-in 0.2s ease-out;
+}
+
+.sign-in__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-text-muted);
+}
+
+.sign-in__close:hover {
+  color: var(--color-primary);
+}
+
+.sign-in__close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.sign-in__head {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.sign-in__star {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 auto 0.5rem;
+  color: var(--color-accent);
+}
+
+.sign-in__title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--color-ink);
+}
+
+.sign-in__lead {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.sign-in__notice {
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-charcoal);
+  background: #ffffff;
+  border: 1px dashed var(--color-stone);
+}
+
+.sign-in__google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #1f1f1f;
+  background: #ffffff;
+  border: 1px solid #747775;
+  border-radius: 0;
+  transition: background-color 0.2s ease;
+}
+
+.sign-in__google:hover:not(:disabled) {
+  background: #f8f8f8;
+}
+
+.sign-in__google-mark {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.sign-in__or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.125rem 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.sign-in__or::before,
+.sign-in__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-stone);
+}
+
+.sign-in__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--color-stone);
+}
+
+.sign-in__tab {
+  padding: 0.5rem 0;
+  margin-bottom: -1px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  border-bottom: 2px solid transparent;
+}
+
+.sign-in__tab--active {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
+}
+
+/* Windows contrast themes draw every tab's underline in the same colour, the clear ones too, so
+   here and on the search page the chosen tab is underlined in the highlight colour and the others
+   not at all */
+@media (forced-colors: active) {
+  :is(.search-page__tab, .sign-in__tab) {
+    border-bottom-color: Canvas;
+    /* The colours a change passes through aren't system colours, so the theme would draw both tabs'
+       underlines alike while it ran */
+    transition: none;
+  }
+
+  :is(.search-page__tab--active, .sign-in__tab--active) {
+    border-bottom-color: Highlight;
+  }
+}
+
+.sign-in__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sign-in__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.sign-in__field input {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9375rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-charcoal);
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sign-in__field input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(45, 90, 71, 0.12);
+}
+
+.sign-in__error,
+.sign-in__info {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.sign-in__error {
+  color: #8a1c1c;
+  background: #fdf0ef;
+  border-left: 3px solid #b3261e;
+}
+
+.sign-in__info {
+  color: var(--color-primary-dark);
+  background: rgba(45, 90, 71, 0.08);
+  border-left: 3px solid var(--color-primary);
+}
+
+.sign-in__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--color-primary);
+  transition: background-color 0.2s ease;
+}
+
+.sign-in__submit:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.sign-in__submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.sign-in__spinner,
+.note-editor__spinner,
+.my-notes__spinner {
+  width: 1rem;
+  height: 1rem;
+  animation: saying-day-spin 1s linear infinite;
+}
+
+.sign-in__switch {
+  margin-top: 0.875rem;
+  text-align: center;
+}
+
+.sign-in__switch button {
+  font-size: 0.8125rem;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The privacy page's link to My notes, in its section on accounts */
+.privacy-page__link {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.privacy-page__link:hover {
+  color: var(--color-accent-dark);
+}
+
+/* Readers who ask for less motion: the menu and the dialog open in place */
+@media (prefers-reduced-motion: reduce) {
+  .account-menu__panel,
+  .sign-in__panel {
+    animation: none;
+  }
+}
+
+/* ================================================================
+   NOTES - the reading page's notes panel, paragraph notes and the
+   My notes page (app/components/notes, app/notes)
+   ================================================================ */
+/* The Notes button is the shared ui-button; this is its count. White on the darkest green reads in
+   every palette, on the outlined button and on the solid one (panel open) alike. */
+.notes-button__count {
+  position: relative;
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-left: 0.5rem;
+  padding: 0 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  text-align: center;
+  color: #ffffff;
+  background: var(--color-primary-dark);
+  border-radius: 0;
+}
+
+/* The panel beside the text */
+.notes-panel {
+  position: fixed;
+  top: calc(5rem + 2px);
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, 100vw);
+  padding: 1.25rem 1.25rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-cream);
+  border-left: 1px solid var(--color-stone);
+  box-shadow: -18px 0 44px rgba(26, 24, 22, 0.12);
+  animation: notes-panel-in 0.22s ease-out;
+}
+
+/* Wide screens: the text moves over to make room for the panel, which TextNotes renders straight
+   after the page. Narrower screens keep the panel over the text, and phones get a sheet (below). */
+@media (min-width: 1024px) {
+  .notes-panel {
+    top: calc(6rem + 2px);
+    width: min(24rem, 40vw);
+  }
+
+  .content-details-page:has(+ .notes-panel) {
+    padding-right: min(24rem, 40vw);
+  }
+
+  /* The panel reaches the bottom of the screen, so the footer makes the same room */
+  body:has(.content-details-page + .notes-panel) .footer {
+    container: footer / inline-size;
+    padding-right: min(24rem, 40vw);
+  }
+}
+
+/* What the panel leaves of the footer can be narrower than its two columns need (about 38.25rem
+   with the padding), mostly at the larger text sizes. They then stack, as on tablets. */
+@container footer (max-width: 40rem) {
+  .footer__grid {
+    grid-template-columns: none;
+    gap: 3rem;
+  }
+
+  .footer__nav-grid {
+    gap: 2rem;
+  }
+}
+
+/* Beside the panel the text column can be narrower than the toolbar and Parallel View's two
+   columns need (about 52rem): they then stack, as on tablets. The column is the screen less the
+   panel (24rem), the page's padding (4rem) and a scrollbar, so it is under 52rem on screens
+   narrower than 80rem + 15px, and a rem grows with the text size: up to 1134px at Small, 1294px
+   at the default size, 1454px at Large, 1614px at Larger and 1934px at Largest. */
+@media (min-width: 1024px) and (max-width: 1134px) {
+  html .content-details-page:has(+ .notes-panel) .content-details__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html .content-details-page:has(+ .notes-panel) .parallel-view__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1135px) and (max-width: 1294px) {
+  html:not([data-text-size="sm"]) .content-details-page:has(+ .notes-panel) .content-details__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html:not([data-text-size="sm"]) .content-details-page:has(+ .notes-panel) .parallel-view__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1295px) and (max-width: 1454px) {
+  html:is([data-text-size="lg"], [data-text-size="xl"], [data-text-size="xxl"]) .content-details-page:has(+ .notes-panel) .content-details__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html:is([data-text-size="lg"], [data-text-size="xl"], [data-text-size="xxl"]) .content-details-page:has(+ .notes-panel) .parallel-view__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1455px) and (max-width: 1614px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .content-details-page:has(+ .notes-panel) .content-details__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .content-details-page:has(+ .notes-panel) .parallel-view__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1615px) and (max-width: 1934px) {
+  html[data-text-size="xxl"] .content-details-page:has(+ .notes-panel) .content-details__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html[data-text-size="xxl"] .content-details-page:has(+ .notes-panel) .parallel-view__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes notes-panel-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Readers who ask for less motion: the panel (or the phone sheet) opens in place */
+@media (prefers-reduced-motion: reduce) {
+  .notes-panel {
+    animation: none;
+  }
+}
+
+/* Phones: a sheet over the lower part of the screen */
+@media (max-width: 639px) {
+  .notes-panel {
+    top: auto;
+    left: 0;
+    width: auto;
+    max-height: 75dvh;
+    border-top: 2px solid var(--color-accent);
+    border-left: 0;
+    box-shadow: 0 -18px 44px rgba(26, 24, 22, 0.18);
+  }
+}
+
+.notes-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.notes-panel__eyebrow {
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.notes-panel__title {
+  margin-top: 0.125rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+
+/* Focus is put on the heading when the panel opens signed out, or a note is deleted */
+.notes-panel__title:focus {
+  outline: none;
+}
+
+.notes-panel__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-text-muted);
+}
+
+.notes-panel__close:hover {
+  color: var(--color-primary);
+}
+
+.notes-panel__close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.notes-panel__signed-out {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-charcoal);
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+}
+
+.notes-panel__sign-in,
+.my-notes__sign-in {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--color-primary);
+  transition: background-color 0.2s ease;
+}
+
+.notes-panel__sign-in:hover,
+.my-notes__sign-in:hover {
+  background: var(--color-primary-dark);
+}
+
+.notes-panel__list {
+  flex: 1;
+  margin-top: 1.25rem;
+}
+
+.notes-panel__empty {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.notes-panel__group + .notes-panel__group {
+  margin-top: 1.25rem;
+}
+
+.notes-panel__group-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.notes-panel__group-label--link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.notes-panel__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.notes-panel__all svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Writing a note */
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.note-editor__input {
+  width: 100%;
+  min-height: 5rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-charcoal);
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.note-editor__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(45, 90, 71, 0.12);
+}
+
+.note-editor__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.note-editor__error {
+  font-size: 0.8125rem;
+  color: #8a1c1c;
+}
+
+.note-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.note-editor__pin {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.note-editor__pin select {
+  max-width: 11rem;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--color-charcoal);
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+}
+
+.note-editor__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.note-editor__cancel {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.note-editor__cancel:hover {
+  color: var(--color-ink);
+}
+
+.note-editor__save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--color-primary);
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.note-editor__save:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.note-editor__save:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* A note */
+.note-card {
+  padding: 0.75rem 0.875rem 0.6rem;
+  background: #fffdf8;
+  border: 1px solid var(--color-stone);
+  border-left: 3px solid var(--color-accent);
+}
+
+.note-card + .note-card {
+  margin-top: 0.5rem;
+}
+
+.note-card__para {
+  margin-bottom: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-label);
+}
+
+.note-card__body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-charcoal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.note-card__date {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* "Not synced yet": saved on this device, not yet on the server (here and on My notes) */
+.note-card__pending,
+.my-notes__pending {
+  font-weight: 500;
+  color: var(--color-label);
+}
+
+/* Its title explains */
+.note-card__pending {
+  cursor: help;
+}
+
+.note-card__actions {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.note-card__actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-text-muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.note-card__actions button:hover {
+  color: var(--color-primary);
+  background: rgba(45, 90, 71, 0.08);
+}
+
+.note-card__actions svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.note-card__confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--color-charcoal);
+}
+
+.note-card__confirm button {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.note-card__confirm .note-card__danger {
+  color: #b3261e;
+}
+
+/* Beside a paragraph's number, and the notes under it. Quiet through its colour and the missing
+   border, not by fading, so its small text stays readable (touch screens never hover). */
+.para-note-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  border: 1px solid transparent;
+  border-radius: 0;
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.para-note-button svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+.para-note-button:hover,
+.para-note-button--active {
+  color: var(--color-primary);
+  border-color: var(--color-stone);
+}
+
+.para-note-button--has {
+  color: var(--color-label);
+  border-color: var(--color-accent-light);
+}
+
+/* While a returning reader's sign-in is being checked */
+.para-note-button:disabled {
+  opacity: 0.4;
+  cursor: progress;
+}
+
+.para-note-button:disabled:hover {
+  color: var(--color-text-muted);
+  border-color: transparent;
+}
+
+.para-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--color-accent-light);
+}
+
+.note-target-flash {
+  animation: note-target-flash 1.6s ease-out;
+}
+
+@keyframes note-target-flash {
+  0% { background-color: rgba(184, 149, 107, 0.28); }
+  100% { background-color: transparent; }
+}
+
+/* My notes */
+.my-notes {
+  min-height: 70vh;
+  padding: calc(5rem + 2px + 3rem) 1.5rem 5rem;
+  background: var(--color-cream);
+}
+
+@media (min-width: 1024px) {
+  .my-notes {
+    padding-top: calc(6rem + 2px + 3.5rem);
+  }
+}
+
+.my-notes__hero {
+  max-width: 48rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+
+.my-notes__eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.my-notes__title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  color: var(--color-ink);
+}
+
+.my-notes__ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  margin: 1rem 0;
+  color: var(--color-accent);
+}
+
+.my-notes__ornament span {
+  width: 4rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent));
+}
+
+.my-notes__ornament span:last-child {
+  background: linear-gradient(270deg, transparent, var(--color-accent));
+}
+
+.my-notes__star {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.my-notes__lead {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+}
+
+.my-notes__body-wrap {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.my-notes__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 2.5rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Focus is put on the message once the account is deleted */
+.my-notes__message:focus {
+  outline: none;
+}
+
+.my-notes__empty-icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-accent);
+}
+
+.my-notes__filter {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  padding: 0.65rem 0.875rem;
+  font-size: 0.9375rem;
+  color: var(--color-charcoal);
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+}
+
+.my-notes__filter:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(45, 90, 71, 0.12);
+}
+
+.my-notes__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.my-notes__group {
+  background: #ffffff;
+  border: 1px solid var(--color-stone);
+}
+
+.my-notes__text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.125rem;
+  border-bottom: 1px solid var(--color-stone);
+  transition: background-color 0.2s ease;
+}
+
+.my-notes__text:hover {
+  background: rgba(45, 90, 71, 0.04);
+}
+
+.my-notes__text-title {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.my-notes__text-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.my-notes__text-go svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.my-notes__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.my-notes__note {
+  padding: 0.75rem 1.125rem;
+}
+
+.my-notes__note + .my-notes__note {
+  border-top: 1px dashed var(--color-stone);
+}
+
+.my-notes__para {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-label);
+}
+
+a.my-notes__para:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-notes__para--whole {
+  text-transform: uppercase;
+}
+
+.my-notes__body {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-charcoal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.my-notes__date {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* At the foot of My notes: deleting the account, asked twice */
+.my-notes__account {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  text-align: left;
+  border-top: 1px solid var(--color-stone);
+}
+
+.my-notes__account-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--color-ink);
+}
+
+.my-notes__account-text {
+  margin: 0.375rem 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* The same size as the sign-in button; deleting is in red */
+.my-notes__delete,
+.my-notes__danger {
+  padding: 0.55rem 1.1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid #b3261e;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.my-notes__delete {
+  color: #b3261e;
+  background: transparent;
+}
+
+.my-notes__delete:hover {
+  color: #ffffff;
+  background: #b3261e;
+}
+
+.my-notes__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-charcoal);
+}
+
+.my-notes__confirm p {
+  flex-basis: 100%;
+}
+
+/* A spinner shows in it while the account is being deleted */
+.my-notes__danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #ffffff;
+  background: #b3261e;
+}
+
+.my-notes__danger:hover:not([aria-disabled="true"]) {
+  background: #8a1c1c;
+  border-color: #8a1c1c;
+}
+
+.my-notes__danger[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.my-notes__keep {
+  padding: 0.55rem 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.my-notes__keep:hover:not(:disabled) {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-notes__keep:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* A failed deletion, with "Sign in again" when Firebase asks for a recent sign-in */
+.my-notes__account-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #8a1c1c;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PAGE BACKDROP
+   Drawn after the interlaced circles of f. 8v (f. 8b on Wikimedia Commons) of the Qurʾān that
+   Ibn al-Bawwāb (ʿAlī b. Hilāl) copied in Baghdad in 391 AH / 1000–01 CE, and almost certainly
+   illuminated (Chester Beatty Library, Dublin, Is 1431; his colophon is on f. 284r). On that purely
+   ornamental page, gold bands weave over and under through great intersecting circles. Here, as
+   there, four rings interlace round each centre, in the proportion of its upper and lower rings
+   (radius 1.266 times their distance from the centre), repeated as a lattice of narrow double-ruled
+   bands that alternate over and under at every crossing. The book is nine years older than
+   al-Sharīf al-Raḍī's completion of the Nahj al-Balāgha (Rajab 400 AH / 1010 CE).
+   It is the ground of every cream area of the site: the page wrappers, the viewer, and the cream
+   sections of the home, contact and About pages. Reading panels and cards on it stay plain white.
+   Titles, short leads, captions and short columns sit on the ground itself, as on the indexes, so
+   grey text there takes --color-text-muted, which stays legible where a line crosses it. Its lines
+   are 0.5px, which 1x screens draw at about half strength, so those get more ink (16%) than finer
+   screens (13%): both match the weight of the plain star lattice used before. The tile stays
+   anchored at the left edge, because centring it puts it on half pixels at odd widths and softens
+   the lines. Where one of these wrappers sits inside another, the inner one lets the outer one's
+   pattern show, so it runs on without a seam. High contrast, Windows contrast themes and print keep
+   the plain ground.
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --page-backdrop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cg opacity='0.16'%3E%3Cpath d='M28.32 180.98A173.24 173.24 0 0 1-2 244.73M1.18 39.59A173.24 173.24 0 0 1 30.88 168.49M36.9 179.43A181.24 181.24 0 0 1-2 257.49M6.24 32.94A181.24 181.24 0 0 1 39.26 166.74M168.32 40.98A173.24 173.24 0 0 1 110.18 133.69M100.41 141.18A173.24 173.24 0 0 1-2 173.23M173.23-2A173.24 173.24 0 0 1 170.88 28.49M176.9 39.43A181.24 181.24 0 0 1 116.6 138.76M107.06 146.24A181.24 181.24 0 0 1-2 181.23M181.23-2A181.24 181.24 0 0 1 179.26 26.74M240.41 1.18A173.24 173.24 0 0 1 111.51 30.88M99.02 28.32A173.24 173.24 0 0 1 35.27-2M247.06 6.24A181.24 181.24 0 0 1 113.26 39.26M100.57 36.9A181.24 181.24 0 0 1 22.51-2M-2 106.77A173.24 173.24 0 0 1 28.49 109.12M40.98 111.68A173.24 173.24 0 0 1 133.69 169.82M141.18 179.59A173.24 173.24 0 0 1 173.23 282M-2 98.77A181.24 181.24 0 0 1 26.74 100.74M39.43 103.1A181.24 181.24 0 0 1 138.76 163.4M146.24 172.94A181.24 181.24 0 0 1 181.23 282M282 239.24A173.24 173.24 0 0 1 250.18 273.69M40.76 282A173.24 173.24 0 0 1 6.31 250.18M-2 40.76A173.24 173.24 0 0 1 29.82 6.31M239.24-2A173.24 173.24 0 0 1 273.69 29.82M282 252.62A181.24 181.24 0 0 1 256.6 278.76M27.38 282A181.24 181.24 0 0 1 1.24 256.6M-2 27.38A181.24 181.24 0 0 1 23.4 1.24M252.62-2A181.24 181.24 0 0 1 278.76 23.4M282 173.23A173.24 173.24 0 0 1 251.51 170.88M239.02 168.32A173.24 173.24 0 0 1 146.31 110.18M138.82 100.41A173.24 173.24 0 0 1 106.77-2M282 181.23A181.24 181.24 0 0 1 253.26 179.26M240.57 176.9A181.24 181.24 0 0 1 141.24 116.6M133.76 107.06A181.24 181.24 0 0 1 98.77-2M39.59 278.82A173.24 173.24 0 0 1 168.49 249.12M180.98 251.68A173.24 173.24 0 0 1 244.73 282M32.94 273.76A181.24 181.24 0 0 1 166.74 240.74M179.43 243.1A181.24 181.24 0 0 1 257.49 282M106.77 282A173.24 173.24 0 0 1 109.12 251.51M111.68 239.02A173.24 173.24 0 0 1 169.82 146.31M179.59 138.82A173.24 173.24 0 0 1 282 106.77M98.77 282A181.24 181.24 0 0 1 100.74 253.26M103.1 240.57A181.24 181.24 0 0 1 163.4 141.24M172.94 133.76A181.24 181.24 0 0 1 282 98.77M278.82 240.41A173.24 173.24 0 0 1 249.12 111.51M251.68 99.02A173.24 173.24 0 0 1 282 35.27M273.76 247.06A181.24 181.24 0 0 1 240.74 113.26M243.1 100.57A181.24 181.24 0 0 1 282 22.51' fill='none' stroke='%238B6F4E' stroke-width='0.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (min-resolution: 1.5dppx) {
+  :root {
+    --page-backdrop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cg opacity='0.13'%3E%3Cpath d='M28.32 180.98A173.24 173.24 0 0 1-2 244.73M1.18 39.59A173.24 173.24 0 0 1 30.88 168.49M36.9 179.43A181.24 181.24 0 0 1-2 257.49M6.24 32.94A181.24 181.24 0 0 1 39.26 166.74M168.32 40.98A173.24 173.24 0 0 1 110.18 133.69M100.41 141.18A173.24 173.24 0 0 1-2 173.23M173.23-2A173.24 173.24 0 0 1 170.88 28.49M176.9 39.43A181.24 181.24 0 0 1 116.6 138.76M107.06 146.24A181.24 181.24 0 0 1-2 181.23M181.23-2A181.24 181.24 0 0 1 179.26 26.74M240.41 1.18A173.24 173.24 0 0 1 111.51 30.88M99.02 28.32A173.24 173.24 0 0 1 35.27-2M247.06 6.24A181.24 181.24 0 0 1 113.26 39.26M100.57 36.9A181.24 181.24 0 0 1 22.51-2M-2 106.77A173.24 173.24 0 0 1 28.49 109.12M40.98 111.68A173.24 173.24 0 0 1 133.69 169.82M141.18 179.59A173.24 173.24 0 0 1 173.23 282M-2 98.77A181.24 181.24 0 0 1 26.74 100.74M39.43 103.1A181.24 181.24 0 0 1 138.76 163.4M146.24 172.94A181.24 181.24 0 0 1 181.23 282M282 239.24A173.24 173.24 0 0 1 250.18 273.69M40.76 282A173.24 173.24 0 0 1 6.31 250.18M-2 40.76A173.24 173.24 0 0 1 29.82 6.31M239.24-2A173.24 173.24 0 0 1 273.69 29.82M282 252.62A181.24 181.24 0 0 1 256.6 278.76M27.38 282A181.24 181.24 0 0 1 1.24 256.6M-2 27.38A181.24 181.24 0 0 1 23.4 1.24M252.62-2A181.24 181.24 0 0 1 278.76 23.4M282 173.23A173.24 173.24 0 0 1 251.51 170.88M239.02 168.32A173.24 173.24 0 0 1 146.31 110.18M138.82 100.41A173.24 173.24 0 0 1 106.77-2M282 181.23A181.24 181.24 0 0 1 253.26 179.26M240.57 176.9A181.24 181.24 0 0 1 141.24 116.6M133.76 107.06A181.24 181.24 0 0 1 98.77-2M39.59 278.82A173.24 173.24 0 0 1 168.49 249.12M180.98 251.68A173.24 173.24 0 0 1 244.73 282M32.94 273.76A181.24 181.24 0 0 1 166.74 240.74M179.43 243.1A181.24 181.24 0 0 1 257.49 282M106.77 282A173.24 173.24 0 0 1 109.12 251.51M111.68 239.02A173.24 173.24 0 0 1 169.82 146.31M179.59 138.82A173.24 173.24 0 0 1 282 106.77M98.77 282A181.24 181.24 0 0 1 100.74 253.26M103.1 240.57A181.24 181.24 0 0 1 163.4 141.24M172.94 133.76A181.24 181.24 0 0 1 282 98.77M278.82 240.41A173.24 173.24 0 0 1 249.12 111.51M251.68 99.02A173.24 173.24 0 0 1 282 35.27M273.76 247.06A181.24 181.24 0 0 1 240.74 113.26M243.1 100.57A181.24 181.24 0 0 1 282 22.51' fill='none' stroke='%238B6F4E' stroke-width='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+:is(
+  .content-wrapper,
+  .content-page,
+  .content-details-page,
+  .index-content,
+  .indexes-page,
+  .index-detail__page,
+  .index-detail__loading,
+  .index-detail__error-wrapper,
+  .detail-toc,
+  .detail-toc__loading,
+  .timeline-page,
+  .timeline-wrapper,
+  .static-page,
+  .static-page__fallback,
+  .privacy-page,
+  .about-page,
+  .toc-page,
+  .ms-hub,
+  .ms-info,
+  .search-page,
+  .my-notes,
+  .not-found-page,
+  .ms-info-page,
+  .manuscripts-hero,
+  .mss--page,
+  .hero-lower,
+  .section-parchment,
+  .about-us-hero,
+  .contact-form,
+  .explore-hero,
+  .toc-page__hero,
+  .toc-page__features-section,
+  .static-page__main,
+  .indexes-page__bottom
+) {
+  background-image: var(--page-backdrop);
+  background-position: left top;
+}
+
+:is(
+  .content-wrapper,
+  .content-page,
+  .content-details-page,
+  .index-content,
+  .indexes-page,
+  .index-detail__page,
+  .index-detail__loading,
+  .index-detail__error-wrapper,
+  .detail-toc,
+  .detail-toc__loading,
+  .timeline-page,
+  .timeline-wrapper,
+  .static-page,
+  .static-page__fallback,
+  .privacy-page,
+  .about-page,
+  .toc-page,
+  .ms-hub,
+  .ms-info,
+  .search-page,
+  .my-notes,
+  .not-found-page,
+  .ms-info-page,
+  .manuscripts-hero,
+  .mss--page,
+  .hero-lower,
+  .section-parchment,
+  .about-us-hero,
+  .contact-form,
+  .explore-hero,
+  .toc-page__hero,
+  .toc-page__features-section,
+  .static-page__main,
+  .indexes-page__bottom
+) :is(
+  .content-wrapper,
+  .content-page,
+  .content-details-page,
+  .index-content,
+  .indexes-page,
+  .index-detail__page,
+  .index-detail__loading,
+  .index-detail__error-wrapper,
+  .detail-toc,
+  .detail-toc__loading,
+  .timeline-page,
+  .timeline-wrapper,
+  .static-page,
+  .static-page__fallback,
+  .privacy-page,
+  .about-page,
+  .toc-page,
+  .ms-hub,
+  .ms-info,
+  .search-page,
+  .my-notes,
+  .not-found-page,
+  .ms-info-page,
+  .manuscripts-hero,
+  .mss--page,
+  .hero-lower,
+  .section-parchment,
+  .about-us-hero,
+  .contact-form,
+  .explore-hero,
+  .toc-page__hero,
+  .toc-page__features-section,
+  .static-page__main,
+  .indexes-page__bottom
+) {
+  background: transparent;
+}
+
+html[data-contrast="high"] {
+  --page-backdrop: none;
+}
+
+@media (forced-colors: active), print {
+  :root {
+    --page-backdrop: none;
+  }
+}
+
+/* ================================================================
+   FLOURISHES (flourish)
+   Illuminated pages of the Qurʾān that Ibn al-Bawwāb copied in Baghdad in 391/1000–01 (Chester
+   Beatty, Dublin, Is 1431), coming in from a section's edges behind its content. Each page is laid
+   up from its inks, one mask apiece in /public/illumination/<ink>/<folio>.png, drawn by
+   scripts/illumination/make-masks.mjs: the gilded bands of the interlace (ff. 8v–9r); the outlines,
+   dark palmettes and rose grounds (ff. 284v–285r); and the lapis of all four. Each ink takes a tint
+   for the section's background (parchment, green or the dark green), so the pages' gold, blue and
+   red come through in the site's own colours. Under each page is a clearing in the section's
+   ground, so the page backdrop, or a band's lattice, gives way where the page lies instead of
+   running through it. The interlace goes only on the green bands: on parchment it would echo the
+   page backdrop, which is drawn after the same pages. The footer keeps the faint line-work of f. 8v
+   alone, and credits them all. The section that
+   holds one (.flourish-host) is its stacking context, so the flourish lies over the section's own
+   background and under all its content. Sized by the window rather than the text, like the page
+   backdrop.
+   ================================================================ */
+.flourish-host {
+  position: relative;
+  isolation: isolate;
+}
+
+.flourish {
+  --flourish-width: clamp(240px, 30vw, 420px);
+  /* How much of each page lies past the section's edge, at least */
+  --flourish-bleed: 0.42;
+  /* The section's centred text column, if it sets one: the pages take only the room beside it,
+     reaching into it by no more than their faded edge, and on narrow screens show only a sliver */
+  --flourish-column: 0px;
+  --flourish-reach: 1.5rem;
+  --flourish-offset: max(
+    calc(var(--flourish-width) * -0.8),
+    min(
+      calc(var(--flourish-width) * var(--flourish-bleed) * -1),
+      max(0px, (100% - var(--flourish-column)) / 2) + var(--flourish-reach) - var(--flourish-width)
+    )
+  );
+  /* The ground the clearings are cut in */
+  --flourish-ground: var(--color-parchment);
+  /* On parchment: the label's brown, the theme's green, and a faded red and lapis */
+  --flourish-line: color-mix(in srgb, var(--color-label) 26%, transparent);
+  --flourish-bands: color-mix(in srgb, var(--color-label) 32%, transparent);
+  --flourish-palmettes: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  --flourish-rose: color-mix(in srgb, #a8604f 16%, transparent);
+  --flourish-lapis: color-mix(in srgb, #2f62a0 22%, transparent);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.8s ease-out;
+  /* Faded at the top and bottom as well, where a short section would cut a page off flat */
+  -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+
+.flourish[data-shown] {
+  opacity: 1;
+}
+
+/* On the green bands: light gold, gold, rose and a pale lapis. Their ground is plain, so nothing to
+   clear */
+.flourish--on-green {
+  --flourish-ground: transparent;
+  --flourish-line: color-mix(in srgb, #f2d7a6 26%, transparent);
+  --flourish-bands: color-mix(in srgb, #f2d7a6 46%, transparent);
+  --flourish-palmettes: color-mix(in srgb, #d9b979 26%, transparent);
+  --flourish-rose: color-mix(in srgb, #e3a797 22%, transparent);
+  --flourish-lapis: color-mix(in srgb, #a3c0e3 42%, transparent);
+}
+
+/* On the dark green the same, deeper */
+.flourish--on-dark {
+  --flourish-ground: transparent;
+  --flourish-line: color-mix(in srgb, #f2d7a6 36%, transparent);
+  --flourish-bands: color-mix(in srgb, #f2d7a6 30%, transparent);
+  --flourish-palmettes: color-mix(in srgb, #c9a46a 34%, transparent);
+  --flourish-rose: color-mix(in srgb, #d39a8c 30%, transparent);
+  --flourish-lapis: color-mix(in srgb, #86a9d6 50%, transparent);
+}
+
+/* Phones show only the inner edge of each page, at the screen's edges */
+@media (max-width: 639px) {
+  .flourish {
+    --flourish-bleed: 0.6;
+  }
+}
+
+/* The larger text sizes run the text wider, so the pages draw further out */
+@media (min-width: 640px) {
+  html:is([data-text-size="xl"], [data-text-size="xxl"]) .flourish {
+    --flourish-bleed: 0.62;
+  }
+}
+
+/* Up to 767px, on parchment, where the muted text has least contrast to spare, only a sliver at
+   every text size, so the pages stay clear of the text (:root outranks the rule above) */
+@media (max-width: 767px) {
+  :root .flourish:not(.flourish--on-green, .flourish--on-dark) {
+    --flourish-bleed: 0.8;
+  }
+}
+
+/* The heroes' text columns: their widest text's max-width, in rem, so they grow with the text size */
+:is(.static-page__hero, .toc-page__hero) > .flourish {
+  --flourish-column: 48rem;
+}
+
+:is(.contact-hero, .indexes-page__hero) > .flourish {
+  --flourish-column: 42rem;
+}
+
+.static-page__hero--light > .flourish {
+  --flourish-column: 40rem;
+}
+
+/* The heroes that run up under the fixed header centre their pages in the part below it */
+:is(.static-page__hero, .contact-hero, .toc-page__hero) > .flourish {
+  top: calc(5rem + 2px);
+}
+
+@media (min-width: 1024px) {
+  :is(.static-page__hero, .contact-hero, .toc-page__hero) > .flourish {
+    top: calc(6rem + 2px);
+  }
+}
+
+/* The footer: f. 8v's line-work alone, faint, in the light gold */
+.footer > .flourish {
+  --flourish-line: color-mix(in srgb, #f2d7a6 16%, transparent);
+}
+
+/* The contents page's ground is the lighter cream */
+.toc-page__hero > .flourish {
+  --flourish-ground: var(--color-cream);
+}
+
+/* A saying for today: the pages take the room beside the text column (50rem) and reach only a little
+   way into it, so on wide screens each shows whole and the text lies over no more than a page's
+   faded edge. Their clearings take the band's lattice out from under them. */
+.saying-day > .flourish {
+  --flourish-width: clamp(260px, 34vw, 560px);
+  --flourish-reach: 2.5rem;
+  --flourish-offset: min(0px, max(0px, (100% - 50rem) / 2) + var(--flourish-reach) - var(--flourish-width));
+  --flourish-ground: var(--color-primary-dark);
+}
+
+/* Phones have no room beside the text, so a little more of each page's faded edge */
+@media (max-width: 639px) {
+  .saying-day > .flourish {
+    --flourish-reach: 4.5rem;
+  }
+}
+
+.flourish__page,
+.flourish__clearing {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.flourish__page {
+  width: var(--flourish-width);
+  /* Faded out before its edges, so no straight side shows */
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent);
+}
+
+.flourish__page--left {
+  left: var(--flourish-offset);
+}
+
+.flourish__page--right {
+  right: var(--flourish-offset);
+}
+
+/* Each ink is the page's mask for it, in that ink's tint: fills first, the lines over them */
+.flourish__ink {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--flourish-ink) center / 100% 100% no-repeat;
+  mask: var(--flourish-ink) center / 100% 100% no-repeat;
+}
+
+.flourish__ink--line {
+  background-color: var(--flourish-line);
+}
+
+.flourish__ink--bands {
+  background-color: var(--flourish-bands);
+}
+
+.flourish__ink--palmettes {
+  background-color: var(--flourish-palmettes);
+}
+
+.flourish__ink--rose {
+  background-color: var(--flourish-rose);
+}
+
+.flourish__ink--lapis {
+  background-color: var(--flourish-lapis);
+}
+
+/* Not drawn, so not downloaded, until the observer has fired and the preload has loaded */
+.flourish:not([data-shown]) .flourish__ink {
+  -webkit-mask: none;
+  mask: none;
+  background: none;
+}
+
+/* A soft oval of the ground, 30% wider than its page, so what lies under the page comes back only
+   as the page fades out */
+.flourish__clearing {
+  width: calc(var(--flourish-width) * 1.3);
+  background-color: var(--flourish-ground);
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent);
+}
+
+.flourish__clearing--left {
+  left: calc(var(--flourish-offset) - var(--flourish-width) * 0.15);
+}
+
+.flourish__clearing--right {
+  right: calc(var(--flourish-offset) - var(--flourish-width) * 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flourish {
+    transition: none;
+  }
+}
+
+html[data-contrast="high"] .flourish {
+  display: none;
+}
+
+/* Indexes: the page's entrance only fades for readers who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .indexes-page__icon-wrap,
+  .indexes-page__title,
+  .indexes-page__description,
+  .indexes-page__card-link {
+    transform: none;
+    transition-property: opacity;
+  }
+}
+
+@media (forced-colors: active) {
+  .flourish {
+    display: none;
+  }
+
+  /* The ways' diagrams draw their lines as backgrounds, and the arrow sets its own colour */
+  .ms-hub-way__page i,
+  .ms-hub-way__text i {
+    background: CanvasText;
+  }
+
+  .ms-hub-way__arrow {
+    color: inherit;
+  }
+
+  /* A filled button would otherwise lose its box */
+  .ui-button--primary {
+    border: 1px solid ButtonText;
+  }
+
+  /* The logo and the section marks are a background seen through a mask; a system colour keeps
+     them from vanishing with the other backgrounds */
+  .calligraphy-mark {
+    background-color: CanvasText;
+  }
+}
+
+@media print {
+  /* The flourishes, and the footer that credits them: without background graphics its white-on-green
+     text would print as faint grey (#ababab in Chrome) */
+  .flourish,
+  .footer {
+    display: none;
+  }
+
+  /* Keep each manuscript card and catalogue entry whole, so nothing prints over a split one */
+  .ms-col-card,
+  .ms-info__card {
+    break-inside: avoid;
+  }
+
+  /* The fixed header would print over the top of every page; on paper it heads the first only */
+  .header {
+    position: absolute;
+  }
+}
+
+/* ================================================================
+   MANUSCRIPT INFORMATION PAGE (ms-info-page): its hero and the records share one backdrop
+   ================================================================ */
+.ms-info-page {
+  background-color: var(--color-parchment);
+}
+
+/* ================================================================
+   PAGE NOT FOUND (not-found-page)
+   ================================================================ */
+.not-found-page {
+  padding: calc(5rem + 2px + 3rem) 1.5rem 5rem;
+  background-color: var(--color-parchment);
+}
+
+@media (min-width: 1024px) {
+  .not-found-page {
+    padding: calc(6rem + 2px + 4.5rem) 2rem 6rem;
+  }
+}
+
+.not-found-page__layout {
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+.not-found-page__eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.not-found-page__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 300;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+.not-found-page__lead {
+  max-width: 30rem;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--color-charcoal);
+}
+
+.not-found-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.not-found-page__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+}
+
+.not-found-page__more a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.not-found-page__more a:hover {
+  text-decoration-color: currentColor;
+}
+
+.not-found-page__more a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }

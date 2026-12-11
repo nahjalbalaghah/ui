@@ -1,43 +1,57 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import { Select } from '@/app/components/ui';
-import { postsApi, type Edition } from '@/api/posts';
-import { getPreference, setPreference } from '@/app/utils/preferences';
-
-const DEFAULT_EDITION = 'Qutbuddin';
+import React, { useId } from 'react';
+import { editionInfo } from '@/app/utils/editions';
 
 interface EditionPickerProps {
+  editions: string[];
+  value: string;
+  onChange: (edition: string) => void;
   className?: string;
 }
 
-// Lets the user choose the edition used across the listing and details pages.
-// The choice is stored as a cookie preference.
-export default function EditionPicker({ className = '' }: EditionPickerProps) {
-  const [editions, setEditions] = useState<Edition[]>([]);
-  const [selectedEdition, setSelectedEdition] = useState('');
+/**
+ * Chooses the edition the site opens texts in (saved as a preference by the caller): a row of small
+ * options, with a line below saying what the chosen edition is.
+ */
+export default function EditionPicker({ editions, value, onChange, className = '' }: EditionPickerProps) {
+  const id = useId();
 
-  useEffect(() => {
-    setSelectedEdition(getPreference('edition') || DEFAULT_EDITION);
-    postsApi.getEditions()
-      .then(res => setEditions(res.data || []))
-      .catch(console.error);
-  }, []);
+  if (editions.length === 0) {
+    // Keeps the room the options will take, so the cards below don't jump when they load
+    return <div className={`edition-chooser edition-chooser--loading ${className}`} aria-hidden="true" />;
+  }
 
-  if (editions.length === 0) return null;
+  const current = editionInfo(value);
 
   return (
-    <div className={`flex flex-col sm:flex-row items-center justify-center gap-3 ${className}`}>
-      <label className="edition-picker__label">Edition</label>
-      <Select
-        options={editions.map(ed => ({ value: ed.title, label: ed.title }))}
-        value={selectedEdition}
-        onChange={(value) => {
-          setSelectedEdition(value);
-          setPreference('edition', value);
-        }}
-        placeholder="Select edition"
-        className="w-64"
-      />
+    <div className={`edition-chooser ${className}`}>
+      <div className="edition-chooser__row" role="radiogroup" aria-labelledby={`${id}label`}>
+        <span id={`${id}label`} className="edition-chooser__label">Edition</span>
+        {editions.map(edition => {
+          const info = editionInfo(edition);
+          const selected = edition === value;
+          return (
+            <label
+              key={edition}
+              className={`edition-chooser__option ${selected ? 'edition-chooser__option--active' : ''}`}
+              title={info.short}
+            >
+              <input
+                type="radio"
+                className="sr-only"
+                name={`${id}edition`}
+                value={edition}
+                checked={selected}
+                onChange={() => onChange(edition)}
+              />
+              {info.name}
+            </label>
+          );
+        })}
+      </div>
+      <p className="edition-chooser__status" aria-live="polite">
+        <span className="edition-chooser__short">{current.short}</span> · {current.summary}
+      </p>
     </div>
   );
 }

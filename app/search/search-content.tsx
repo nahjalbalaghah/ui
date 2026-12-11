@@ -1,0 +1,427 @@
+'use client';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowRight, Loader2, Search as SearchIcon } from 'lucide-react';
+import { postsApi } from '@/api';
+import { getPreference, setPreference } from '@/app/utils/preferences';
+import { DEFAULT_EDITION, editionInfo } from '@/app/utils/editions';
+import { isArabicQuery, searchDocs, snippet, type IndexedDoc, type SearchHit, type SearchType } from '@/app/utils/search';
+import {
+  cachedIndexEntries,
+  cachedSearchCorpus,
+  loadIndexEntries,
+  loadSearchCorpus,
+  searchIndexEntries,
+  SEARCH_TYPES,
+  type IndexEntry,
+} from '@/app/utils/search-corpus';
+import EditionPicker from '@/app/components/edition-picker';
+import { StarGlyph } from '@/app/components/ornaments';
+
+const TYPE_LABELS: Record<SearchType, { one: string; many: string }> = {
+  orations: { one: 'Oration', many: 'Orations' },
+  letters: { one: 'Letter', many: 'Letters' },
+  sayings: { one: 'Saying', many: 'Sayings' },
+};
+
+type Tab = 'all' | SearchType | 'indexes';
+const TABS: Tab[] = ['all', ...SEARCH_TYPES, 'indexes'];
+const PAGE = 20;
+// Index entries shown above the texts; the Indexes filter lists them all
+const INDEX_PREVIEW = 8;
+
+interface IndexHit {
+  key: string;
+  kind: 'Names & places' | 'Terms';
+  label: string;
+  arabic: string;
+  href: string;
+}
+
+/** An index entry as a link to its page, or null when it has no word to be found by */
+function indexHit(entry: IndexEntry, arabicQuery: boolean): IndexHit | null {
+  // Names are looked up by the word in the query's language, terms by the English
+  const word = entry.kind === 'terms' ? entry.english : arabicQuery ? entry.arabic : entry.english;
+  if (!word) return null;
+  return {
+    key: `${entry.kind}-${entry.id}`,
+    kind: entry.kind === 'terms' ? 'Terms' : 'Names & places',
+    label: entry.english || entry.arabic,
+    arabic: entry.arabic,
+    href: `/indexes/${entry.kind}/${encodeURIComponent(word)}?${new URLSearchParams({ entry: entry.documentId })}`,
+  };
+}
+
+/** The text, opened at the paragraph (or the main text) the match is in, with the match marked */
+function resultHref(hit: SearchHit, edition: string | null) {
+  const params = new URLSearchParams(edition ? { edition } : {});
+  // Opened where the text itself matches, even when a heading matched better: headings are at the
+  // top of the page anyway. A match only in a heading opens the text at the top.
+  const target = hit.link;
+  if (target) {
+    params.set('highlightRef', target.field.paragraph || hit.doc.number);
+    // The words as they are written there, which the reading page can find (not the query as typed)
+    const found = target.field.text.slice(target.focus[0], target.focus[1]).trim();
+    if (found) params.set(target.field.lang === 'ar' ? 'arabicWord' : 'word', found);
+  }
+  return `/content/details/${hit.doc.type}/${hit.doc.id}?${params}`;
+}
+
+// The saved edition is in a cookie, which only the browser can read: it is unknown (null) on the
+// server and while its HTML is hydrated, and known in the first render when the reader comes back
+// from a result. The cookie isn't watched; choosing an edition here sets the page's own state.
+const noSubscription = () => () => {};
+const readSavedEdition = () => getPreference('edition') || DEFAULT_EDITION;
+const unknownOnServer = () => null;
+
+// The edition names, kept for the visit so that coming back renders the page at its full height
+let knownEditions: string[] = [];
+
+/** /search: the orations, letters and sayings of the chosen edition, and the indexes */
+export default function SearchContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const query = (searchParams.get('q') || '').trim();
+  // The filter and how many results are shown are kept in the address, so Back returns to them
+  const tabParam = searchParams.get('tab') as Tab | null;
+  const tab: Tab = tabParam && TABS.includes(tabParam) ? tabParam : 'all';
+  const shown = Math.max(PAGE, parseInt(searchParams.get('n') || '', 10) || 0);
+
+  const [input, setInput] = useState(query);
+  const savedEdition = useSyncExternalStore(noSubscription, readSavedEdition, unknownOnServer);
+  const [chosenEdition, setChosenEdition] = useState<string | null>(null);
+  const edition = chosenEdition ?? savedEdition;
+  const [editions, setEditions] = useState<string[]>(knownEditions);
+  const [corpus, setCorpus] = useState<{ edition: string; docs: IndexedDoc[] } | null>(null);
+  const [corpusError, setCorpusError] = useState(false);
+  // "Try again" loads whatever didn't load: the texts, the indexes, or both
+  const [retry, setRetry] = useState(0);
+  const [indexEntries, setIndexEntries] = useState<IndexEntry[] | null>(cachedIndexEntries);
+  // The indexes didn't load: 'failed', or 'retrying' while they are tried again (their note stays
+  // meanwhile, so its "Try again" keeps focus)
+  const [indexFailure, setIndexFailure] = useState<'failed' | 'retrying' | null>(null);
+  // Set when that "Try again" had focus: when the indexes load and the note goes, focus moves to the
+  // Indexes filter rather than being lost. The page is scrolled to it only when the button was
+  // pressed with the keyboard (a click or tap also focuses it in some browsers).
+  const refocusIndexes = useRef<FocusOptions | null>(null);
+  // What the status line reads out (see where it is filled in, below)
+  const [announced, setAnnounced] = useState('');
+
+  // A new search (from the header or this page) shows in the box
+  useEffect(() => {
+    setInput(query);
+  }, [query]);
+
+  useEffect(() => {
+    postsApi.getEditions()
+      .then(res => {
+        knownEditions = (res.data || []).map(e => e.title).filter(Boolean);
+        setEditions(knownEditions);
+      })
+      .catch(() => setEditions(knownEditions));
+  }, []);
+
+  // The texts of the chosen edition, loaded once and kept for the visit (and so at hand at once
+  // when the reader comes back)
+  const docs = !edition ? undefined : corpus?.edition === edition ? corpus.docs : cachedSearchCorpus(edition);
+  useEffect(() => {
+    setCorpusError(false);
+    if (!edition || cachedSearchCorpus(edition)) return;
+    let cancelled = false;
+    loadSearchCorpus(edition)
+      .then(loaded => { if (!cancelled) setCorpus({ edition, docs: loaded }); })
+      .catch(err => {
+        console.error('Error loading texts for search:', err);
+        if (!cancelled) setCorpusError(true);
+      });
+    return () => { cancelled = true; };
+  }, [edition, retry]);
+
+  // The indexes of names and places and of terms, matched here as the texts are. If they don't load,
+  // they are left unloaded (not empty), and "Try again" tries them again.
+  useEffect(() => {
+    if (indexEntries) return;
+    setIndexFailure(failure => (failure ? 'retrying' : null));
+    let cancelled = false;
+    loadIndexEntries()
+      .then(entries => {
+        if (cancelled) return;
+        setIndexEntries(entries);
+        setIndexFailure(null);
+      })
+      .catch(err => {
+        console.error('Error loading the indexes for search:', err);
+        if (cancelled) return;
+        refocusIndexes.current = null;
+        setIndexFailure('failed');
+      });
+    return () => { cancelled = true; };
+  }, [indexEntries, retry]);
+
+  const ready = !!docs;
+  // Every match, so the counts are true; the list shows them a page at a time
+  const hits = useMemo(() => (docs && query.length >= 2 ? searchDocs(docs, query) : []), [docs, query]);
+  const counts = useMemo(() => {
+    const byType: Record<SearchType, number> = { orations: 0, letters: 0, sayings: 0 };
+    for (const hit of hits) byType[hit.doc.type]++;
+    return byType;
+  }, [hits]);
+  const indexResults = useMemo(() => {
+    if (!indexEntries || query.length < 2) return [];
+    const arabic = isArabicQuery(query);
+    return searchIndexEntries(indexEntries, query)
+      .map(entry => indexHit(entry, arabic))
+      .filter((hit): hit is IndexHit => !!hit);
+  }, [indexEntries, query]);
+  const listed = tab === 'all' ? hits : tab === 'indexes' ? [] : hits.filter(hit => hit.doc.type === tab);
+  const indexListed = tab === 'indexes' ? indexResults.slice(0, shown) : tab === 'all' ? indexResults.slice(0, INDEX_PREVIEW) : [];
+  const left = (tab === 'indexes' ? indexResults.length : listed.length) - shown;
+  const editionName = edition ? editionInfo(edition).name : '';
+
+  // A short summary for screen readers, in place of reading out the whole list
+  const found = hits.length + indexResults.length;
+  const summary = found
+    ? `${found} ${found === 1 ? 'result' : 'results'} for “${query}”`
+    : `No results for “${query}”`;
+  const status = !query
+    ? ''
+    : corpusError
+      ? 'The texts couldn’t be loaded for searching.'
+      : !ready
+        ? 'Searching…'
+        : indexFailure === 'retrying'
+          ? `${summary}. Loading the indexes again…`
+          : indexFailure === 'failed'
+            ? `${summary}. The indexes couldn’t be loaded.`
+            : summary;
+
+  // A status line that appears with its text already in it isn't read out, as when a search from the
+  // header opens this page with the texts already loaded. So it starts empty, and the summary is put
+  // in a moment after the page opens and after each change. It is emptied first, so that the same
+  // words are read out again when they come back (as when "Try again" fails again at once).
+  useEffect(() => {
+    setAnnounced('');
+    const timer = window.setTimeout(() => setAnnounced(status), 150);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const value = input.trim();
+    if (value) router.push(`/search?q=${encodeURIComponent(value)}`);
+  };
+
+  // Rewrites the address in place: no new history entry, no scrolling, no request to the server
+  const updateAddress = (changes: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) params.delete(key);
+      else params.set(key, value);
+    }
+    if (params.toString() !== searchParams.toString()) window.history.replaceState(null, '', `/search?${params}`);
+  };
+
+  const chooseTab = (next: Tab) => updateAddress({ tab: next === 'all' ? null : next, n: null });
+  const indexesTab = useRef<HTMLButtonElement>(null);
+  const showMore = () => updateAddress({ n: String(shown + PAGE) });
+
+  const changeEdition = (next: string) => {
+    setPreference('edition', next);
+    setChosenEdition(next);
+    updateAddress({ n: null });
+  };
+
+  // A saved edition the CMS no longer has (renamed or removed) would find nothing. It gives way to
+  // the same title as the CMS now writes it, or else to the default edition, and the saved
+  // preference is corrected, as on the listing pages.
+  useEffect(() => {
+    if (!edition || editions.length === 0 || editions.includes(edition)) return;
+    const sameTitle = editions.find(title => title.toLowerCase() === edition.toLowerCase());
+    changeEdition(sameTitle ?? (editions.includes(DEFAULT_EDITION) ? DEFAULT_EDITION : editions[0]));
+  }, [edition, editions]);
+
+  const tryIndexesAgain = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (indexFailure === 'retrying') return;
+    // Enter or Space makes a click whose detail (the number of mouse presses) is 0
+    refocusIndexes.current = document.activeElement === event.currentTarget ? { preventScroll: event.detail > 0 } : null;
+    setRetry(n => n + 1);
+  };
+
+  // Only if focus went with the note, so it isn't taken from wherever the reader has moved it since
+  useEffect(() => {
+    const options = refocusIndexes.current;
+    if (!indexEntries || !options) return;
+    refocusIndexes.current = null;
+    if (!document.activeElement || document.activeElement === document.body) indexesTab.current?.focus(options);
+  }, [indexEntries]);
+
+  const tabs: { key: Tab; label: string; count: number | null }[] = [
+    // All also lists the index entries above the texts, so it counts them, as the status line does
+    { key: 'all', label: 'All', count: found },
+    ...SEARCH_TYPES.map(type => ({ key: type as Tab, label: TYPE_LABELS[type].many, count: counts[type] })),
+    // Not counted until the indexes have loaded
+    { key: 'indexes', label: 'Indexes', count: indexEntries ? indexResults.length : null },
+  ];
+
+  return (
+    <div className="search-page">
+      <section className="search-page__hero">
+        <p className="search-page__eyebrow">Search</p>
+        <h1 className="search-page__title">
+          {query ? <>Results for <span className="search-page__query">“{query}”</span></> : 'Search the texts'}
+        </h1>
+        <div className="search-page__ornament" aria-hidden="true">
+          <span /><StarGlyph className="search-page__star" /><span />
+        </div>
+
+        <form className="search-page__form" role="search" onSubmit={submit}>
+          <SearchIcon className="search-page__form-icon" aria-hidden="true" />
+          <input
+            type="search"
+            className="search-page__input"
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            placeholder="Search in English or Arabic, e.g. justice, الصبر"
+            aria-label="Search the orations, letters and sayings"
+            dir="auto"
+          />
+          <button type="submit" className="search-page__submit">Search</button>
+        </form>
+
+        {editions.length > 0 && edition && (
+          <EditionPicker editions={editions} value={edition} onChange={changeEdition} className="search-page__editions" />
+        )}
+      </section>
+
+      <p className="sr-only" role="status">{announced}</p>
+
+      <section className="search-page__results">
+        {!query ? (
+          <p className="search-page__message">
+            Type a word or phrase. Arabic is matched with or without vowel marks, and English without accents.
+          </p>
+        ) : corpusError ? (
+          <div className="search-page__message">
+            <p>The texts couldn’t be loaded for searching.</p>
+            <button type="button" className="search-page__retry" onClick={() => setRetry(n => n + 1)}>Try again</button>
+          </div>
+        ) : !ready ? (
+          <p className="search-page__message search-page__message--loading">
+            <Loader2 className="search-page__spinner" aria-hidden="true" />
+            {editionName ? `Searching the ${editionName} edition…` : 'Searching…'}
+          </p>
+        ) : (
+          <>
+            <div className="search-page__tabs" role="group" aria-label="Filter results">
+              {tabs.map(t => (
+                <button
+                  key={t.key}
+                  ref={t.key === 'indexes' ? indexesTab : undefined}
+                  type="button"
+                  aria-pressed={tab === t.key}
+                  className={`search-page__tab ${tab === t.key ? 'search-page__tab--active' : ''}`}
+                  onClick={() => chooseTab(t.key)}
+                >
+                  {t.label} {t.count !== null && <span className="search-page__tab-count">{t.count}</span>}
+                </button>
+              ))}
+            </div>
+
+            {indexFailure && (tab === 'all' || tab === 'indexes') && (
+              <div className="search-page__message">
+                <p>{indexFailure === 'retrying' ? 'Trying again…' : 'The indexes couldn’t be loaded.'}</p>
+                <button
+                  type="button"
+                  className="search-page__retry"
+                  onClick={tryIndexesAgain}
+                  // aria-disabled rather than disabled, so the button keeps keyboard focus while it loads
+                  aria-disabled={indexFailure === 'retrying'}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {hits.length === 0 && indexResults.length === 0 ? (
+              // On the Indexes filter, the note above says all there is to say
+              !(indexFailure && tab === 'indexes') && (
+                <p className="search-page__message">
+                  Nothing in the {editionName} edition matches “{query}”. Try fewer words, or another edition.
+                </p>
+              )
+            ) : (
+              <>
+                {indexListed.length > 0 && (
+                  <div className="search-page__index-hits">
+                    <p className="search-page__group-label">In the indexes</p>
+                    <ul className="search-page__index-list">
+                      {indexListed.map(hit => (
+                        <li key={hit.key}>
+                          <Link href={hit.href} className="search-page__index-link">
+                            <span className="search-page__index-kind">{hit.kind}</span>
+                            <span className="search-page__index-word">{hit.label}</span>
+                            {hit.arabic && <span className="search-page__index-arabic" lang="ar" dir="rtl">{hit.arabic}</span>}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {tab === 'all' && indexResults.length > INDEX_PREVIEW && (
+                      <button
+                        type="button"
+                        className="search-page__index-more"
+                        onClick={() => {
+                          // The button goes away on the Indexes tab, so focus moves to that tab first
+                          indexesTab.current?.focus();
+                          chooseTab('indexes');
+                        }}
+                      >
+                        All {indexResults.length} in the indexes <ArrowRight aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {tab !== 'indexes' && (
+                  <ol className="search-page__list">
+                    {listed.slice(0, shown).map(hit => {
+                      const label = TYPE_LABELS[hit.doc.type].one;
+                      const number = hit.doc.number.split('.').slice(1).join('.') || hit.doc.number;
+                      return (
+                        <li key={`${hit.doc.type}-${hit.doc.id}`} className="search-hit">
+                          <Link href={resultHref(hit, edition)} className="search-hit__link">
+                            <span className="search-hit__meta">
+                              {label} {number}
+                              {hit.field.paragraph && <span className="search-hit__para"> · ¶ {hit.field.paragraph}</span>}
+                            </span>
+                            {hit.doc.heading && <span className="search-hit__heading">{hit.doc.heading}</span>}
+                            <span
+                              className={`search-hit__snippet ${hit.field.lang === 'ar' ? 'search-hit__snippet--ar' : ''}`}
+                              lang={hit.field.lang}
+                              dir={hit.field.lang === 'ar' ? 'rtl' : 'ltr'}
+                            >
+                              {snippet(hit.field, hit.ranges, hit.focus).map((part, i) =>
+                                part.mark ? <mark key={i}>{part.text}</mark> : <React.Fragment key={i}>{part.text}</React.Fragment>
+                              )}
+                            </span>
+                            <span className="search-hit__go">Read <ArrowRight aria-hidden="true" /></span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+
+                {left > 0 && (
+                  <button type="button" className="search-page__more" onClick={showMore}>
+                    Show more ({left} left)
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

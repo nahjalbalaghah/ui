@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen } from 'lucide-react';
 import PDFViewer from '@/app/components/pdf-viewer';
+import Flourish from '@/app/components/flourish';
 
 type SearchParams = { [key: string]: string | string[] | undefined };
 
@@ -22,7 +23,8 @@ export default async function AboutEditionPage({ searchParams }: { searchParams?
 
   return (
     <div className="static-page static-page--padded">
-      <section className="static-page__hero--light">
+      <section className="static-page__hero--light flourish-host">
+        <Flourish left="f285r" right="f284v" />
         <div className="static-page__hero-light-inner">
           <div className="static-page__icon-box-wrapper">
             <div className="static-page__icon-box">

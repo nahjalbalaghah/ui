@@ -20,23 +20,20 @@ const ways = [
   {
     key: 'single',
     title: 'Read a manuscript',
-    description: 'Turn the pages of one manuscript, section by section, and zoom into the script.',
+    description: 'Turn one manuscript’s pages, section by section, and zoom into the script.',
     href: '/manuscripts/view?section=1.1',
-    action: 'Open the viewer',
   },
   {
     key: 'edition',
     title: 'Manuscript + text',
-    description: 'Set a manuscript page beside an edition’s text of the same passage, in Arabic and English.',
+    description: 'Set a page beside an edition’s text of the same passage, in Arabic and English.',
     href: '/manuscripts/view?section=1.1&mode=edition',
-    action: 'Read with a text',
   },
   {
     key: 'compare',
     title: 'Compare manuscripts',
-    description: 'Set up to four manuscripts and edition texts side by side, and compare the manuscripts’ catalogue details.',
+    description: 'Set up to four manuscripts and edition texts side by side.',
     href: '/manuscripts/view?section=1.1&mode=compare',
-    action: 'Compare manuscripts',
   },
 ] as const;
 
@@ -64,35 +61,34 @@ export default async function ManuscriptsPage({ searchParams }: { searchParams: 
 
   return (
     <div className="ms-hub">
-      <section className="ms-hub-hero">
-        <div className="ms-hub-hero__inner">
-          <p className="ms-hub-hero__eyebrow">Manuscripts</p>
-          <h1 className="ms-hub-hero__title">The manuscript tradition</h1>
-          <div className="ms-hub-hero__ornament" aria-hidden="true">
-            <span /><i /><span />
+      {/* The title and the ways into the viewer share one band, so the manuscripts start high on the page */}
+      <section className="ms-hub-head">
+        <div className="ms-hub__container ms-hub-head__layout">
+          <div className="ms-hub-head__intro">
+            <p className="ms-hub-head__eyebrow">Manuscripts</p>
+            <h1 className="ms-hub-head__title">The manuscript tradition</h1>
+            <p className="ms-hub-head__lead">
+              High-resolution images of the earliest manuscripts of <em className="whitespace-nowrap">Nahj al-Balāghah</em>,
+              held in libraries across India, Iran, Iraq, Turkey and Ireland.
+            </p>
           </div>
-          <p className="ms-hub-hero__lead">
-            High-resolution images of the earliest manuscripts of <em>Nahj al-Balāghah</em>, held in
-            libraries across India, Iran, Iraq, Turkey and Ireland. Turn their pages, set them side by
-            side, and read them against the critical edition.
-          </p>
-        </div>
-      </section>
 
-      <section className="ms-hub-ways" aria-label="Ways to study the manuscripts">
-        <div className="ms-hub__container ms-hub-ways__grid">
-          {ways.map(way => (
-            <Link key={way.key} href={way.href} className="ms-hub-way group">
-              <WayIllustration kind={way.key} />
-              <span className="ms-hub-way__title">{way.title}</span>
-              <span className="ms-hub-way__desc">{way.description}</span>
-              <span className="ms-hub-way__action">
-                {way.action} <ArrowRight />
-              </span>
-              <span className="corner-accent-hover corner-accent-hover--top-left" />
-              <span className="corner-accent-hover corner-accent-hover--bottom-right" />
-            </Link>
-          ))}
+          <nav className="ms-hub-ways" aria-label="Ways to study the manuscripts">
+            <ul className="ms-hub-ways__list">
+              {ways.map(way => (
+                <li key={way.key}>
+                  <Link href={way.href} className="ms-hub-way group">
+                    <WayIllustration kind={way.key} />
+                    <span className="ms-hub-way__body">
+                      <span className="ms-hub-way__title">{way.title}</span>
+                      <span className="ms-hub-way__desc">{way.description}</span>
+                    </span>
+                    <ArrowRight className="ms-hub-way__arrow" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </section>
 

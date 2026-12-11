@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { Mail, ArrowDown } from 'lucide-react';
+import Flourish from '@/app/components/flourish';
 
 const ContactHero = () => {
   const handleScrollToForm = () => {
@@ -11,12 +12,9 @@ const ContactHero = () => {
   };
 
   return (
-    <section className="contact-hero">
-      {/* Decorative corners */}
-      <div className="contact-hero__corner contact-hero__corner--top-left" />
-      <div className="contact-hero__corner contact-hero__corner--top-right" />
-      <div className="contact-hero__corner contact-hero__corner--bottom-left" />
-      <div className="contact-hero__corner contact-hero__corner--bottom-right" />
+    <section className="contact-hero flourish-host">
+      {/* The illuminated opening near the start of the Qurʾān Ibn al-Bawwāb copied */}
+      <Flourish left="f9r" right="f8v" className="flourish--on-green" />
 
       <div className="contact-hero__container">
         {/* Icon */}

@@ -222,7 +222,7 @@ export default function ReligiousConceptsContent() {
                       <tr>
                         <th className="index-content__th index-content__th--right">Section</th>
                         <th className="index-content__th index-content__th--right index-content__th--nowrap">Arabic</th>
-                        <th className="index-content__th index-content__th--center">Text References</th>
+                        <th className="index-content__th index-content__th--end">Text References</th>
                       </tr>
                     </thead>
                     <tbody className="index-content__tbody">
@@ -321,7 +321,7 @@ export default function ReligiousConceptsContent() {
                         <tr>
                           <th className="index-content__th index-content__th--right">Section</th>
                           <th className="index-content__th index-content__th--right index-content__th--nowrap">Arabic</th>
-                          <th className="index-content__th index-content__th--center">Text References</th>
+                          <th className="index-content__th index-content__th--end">Text References</th>
                         </tr>
                       </thead>
                       <tbody className="index-content__tbody">

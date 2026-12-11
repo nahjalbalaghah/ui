@@ -1,75 +1,85 @@
 "use client";
-import React, { useState, useEffect } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import React, { useState, useEffect, useRef } from 'react'
+import { ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { orationsApi, lettersApi, sayingsApi } from '@/api'
 // Full title-page calligraphy (public/calligraphy/web/title.png)
 import TitleCalligraphy from '@/public/calligraphy/web/title.png'
 import EditionPicker from '@/app/components/edition-picker'
+import { StarMedallion } from '@/app/components/ornaments'
+import { editionInfo } from '@/app/utils/editions'
+import { useHomeEdition } from './home-edition'
+
+type Counts = { orations: number; letters: number; sayings: number }
 
 const HeroSection = () => {
   const [isVisible, setIsVisible] = useState(false)
-  const [counts, setCounts] = useState({
-    orations: 0,
-    letters: 0,
-    sayings: 0
-  })
-  const [isLoading, setIsLoading] = useState(true)
+  const { edition, setEdition, editions, changes, editionsFailed } = useHomeEdition()
+  // Each edition's counts, fetched when it is first chosen ('error' when the CMS didn't answer)
+  const [countsByEdition, setCountsByEdition] = useState<Record<string, Counts | 'error'>>({})
 
   useEffect(() => {
     setIsVisible(true)
-    fetchCounts()
   }, [])
 
-  const fetchCounts = async () => {
-    try {
-      setIsLoading(true)
-      const [orationsResponse, lettersResponse, sayingsResponse] = await Promise.all([
-        orationsApi.getOrations(1, 1),
-        lettersApi.getLetters(1, 1),
-        sayingsApi.getSayings(1, 1)
+  // The chosen edition's counts first, then every other edition's, so switching shows them at once
+  const requestedRef = useRef(new Set<string>())
+  useEffect(() => {
+    for (const title of [edition, ...editions]) {
+      if (requestedRef.current.has(title)) continue
+      requestedRef.current.add(title)
+      Promise.all([
+        orationsApi.getOrations(1, 1, title),
+        lettersApi.getLetters(1, 1, title),
+        sayingsApi.getSayings(1, 1, title)
       ])
-
-      setCounts({
-        orations: orationsResponse.meta.pagination.total,
-        letters: lettersResponse.meta.pagination.total,
-        sayings: sayingsResponse.meta.pagination.total
-      })
-    } catch (error) {
-      console.error('Error fetching counts:', error)
-      setCounts({
-        orations: 241,
-        letters: 79,
-        sayings: 489
-      })
-    } finally {
-      setIsLoading(false)
+        .then(([orations, letters, sayings]) => {
+          setCountsByEdition(prev => ({
+            ...prev,
+            [title]: {
+              orations: orations.meta.pagination.total,
+              letters: letters.meta.pagination.total,
+              sayings: sayings.meta.pagination.total
+            }
+          }))
+        })
+        .catch(error => {
+          console.error('Error fetching counts:', error)
+          // Asked again the next time this edition is chosen
+          requestedRef.current.delete(title)
+          setCountsByEdition(prev => ({ ...prev, [title]: 'error' }))
+        })
     }
-  }
+  }, [edition, editions])
+
+  const counts = countsByEdition[edition]
+  const editionName = editionInfo(edition).name
+  const editionQuery = `?edition=${encodeURIComponent(edition)}`
+
   const contentTypes = [
     {
       arabic: "الخطب",
       calligraphy: "orations",
       label: "Orations",
-      count: isLoading ? "..." : counts.orations.toString(),
-      href: "/orations",
+      count: counts && counts !== 'error' ? counts.orations : null,
+      href: `/orations${editionQuery}`,
       description: "Sermons & discourses"
     },
     {
       arabic: "الكتب",
       calligraphy: "letters",
       label: "Letters",
-      count: isLoading ? "..." : counts.letters.toString(),
-      href: "/letters",
+      count: counts && counts !== 'error' ? counts.letters : null,
+      href: `/letters${editionQuery}`,
       description: "Epistles & correspondence"
     },
     {
       arabic: "الحِكَم",
       calligraphy: "sayings",
       label: "Sayings",
-      count: isLoading ? "..." : counts.sayings.toString(),
-      href: "/sayings",
+      count: counts && counts !== 'error' ? counts.sayings : null,
+      href: `/sayings${editionQuery}`,
       description: "Wisdom & aphorisms"
     }
   ]
@@ -78,9 +88,7 @@ const HeroSection = () => {
     <>
       <section className="hero-section">
         {/* Background */}
-        <div className="hero-background">
-          <div className="hero-background-texture bg-pattern-cross" />
-        </div>
+        <div className="hero-background" />
 
         {/* Decorative page frame - like manuscript edges */}
         <div className="hero-page-frame">
@@ -138,20 +146,35 @@ const HeroSection = () => {
           </div>
         </div>
 
+        {/* Edition, cards and Raḍī's introduction and conclusion, on the page backdrop */}
+        <div className="hero-lower">
+
         {/* Content Type Cards */}
         <div className="hero-cards-section hero-content-cards">
           <div className="hero-cards-container">
             {/* Edition used across listing & details pages (saved as a preference) */}
-            <EditionPicker className={`hero-edition-picker fade-in-up--slow fade-delay-700 ${isVisible ? 'fade-in--visible' : 'fade-in--hidden'}`} />
+            {!editionsFailed && <EditionPicker
+              editions={editions}
+              value={edition}
+              onChange={setEdition}
+              className={`hero-edition-picker fade-in-up--slow fade-delay-700 ${isVisible ? 'fade-in--visible' : 'fade-in--hidden'}`}
+            />}
             <div className="hero-cards-grid">
-              {contentTypes.map((content, index) => (
-                <Link
-                  href={content.href}
-                  key={content.label}
-                  className={`group block fade-in-up ${isVisible ? 'fade-in-up--visible' : 'fade-in-up-lg--hidden'}`}
-                  style={{ transitionDelay: `${800 + index * 100}ms` }}
-                >
-                  <div className="hero-content-card">
+              {contentTypes.map((content, index) => {
+                // The edition has none of these yet, so the card isn't a link (its listing would be empty)
+                const empty = content.count === 0
+                const wrapper = {
+                  className: `${empty ? '' : 'group '}block fade-in-up ${isVisible ? 'fade-in-up--visible' : 'fade-in-up-lg--hidden'}`,
+                  style: { transitionDelay: `${800 + index * 100}ms` },
+                }
+                const card = (
+                  <div className={`hero-content-card ${empty ? 'hero-content-card--empty' : ''}`}>
+                    {/* A brief glow when the reader picks another edition */}
+                    {changes > 0 && <span key={changes} className="hero-content-card-flash" aria-hidden="true" />}
+
+                    {/* An eight-pointed star medallion behind the calligraphy */}
+                    <StarMedallion className="hero-content-card-medallion" />
+
                     {/* Arabic */}
                     <span
                       className={`calligraphy-mark calligraphy-mark--${content.calligraphy} hero-content-card-calligraphy`}
@@ -167,8 +190,24 @@ const HeroSection = () => {
                       {content.description}
                     </p>
 
-                    {/* Hover indicator line */}
-                    <div className="hero-hover-indicator">
+                    {/* How many the chosen edition has */}
+                    <p key={`${edition}-${changes}`} className={`hero-content-card-count ${changes > 0 ? 'hero-content-card-count--changed' : ''}`}>
+                      {counts === 'error' ? (
+                        <span className="hero-content-card-count__label">In the {editionName} edition</span>
+                      ) : content.count === null ? (
+                        <span className="hero-content-card-count__label">Counting…</span>
+                      ) : content.count > 0 ? (
+                        <>
+                          <span className="hero-content-card-count__num">{content.count.toLocaleString('en-US')}</span>
+                          <span className="hero-content-card-count__label">in {editionName}</span>
+                        </>
+                      ) : (
+                        <span className="hero-content-card-count__label">None yet in {editionName}</span>
+                      )}
+                    </p>
+
+                    {/* Hover indicator line (kept on an empty card for its height, but never shown) */}
+                    <div className="hero-hover-indicator" aria-hidden={empty || undefined}>
                       <div className="hero-hover-indicator__line" />
                       <span className="hero-hover-indicator__text">
                         Explore
@@ -179,8 +218,13 @@ const HeroSection = () => {
                     <div className="corner-accent-hover corner-accent-hover--top-left" />
                     <div className="corner-accent-hover corner-accent-hover--bottom-right" />
                   </div>
-                </Link>
-              ))}
+                )
+                return empty ? (
+                  <div key={content.label} {...wrapper}>{card}</div>
+                ) : (
+                  <Link key={content.label} href={content.href} {...wrapper}>{card}</Link>
+                )
+              })}
             </div>
           </div>
         </div>
@@ -223,6 +267,7 @@ const HeroSection = () => {
               <div />
             </div>
           </div>
+        </div>
         </div>
       </section>
     </>

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "./components/ui/header";
 import Footer from "./components/ui/footer";
+import { DISPLAY_SETTINGS_SCRIPT } from "./utils/display-settings";
+import { AuthProvider } from "./components/auth/auth-provider";
 
 export const metadata: Metadata = {
   title: {
@@ -70,13 +72,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
-        <Header />
-        <main>
-          {children}
-        </main>
-        <Footer />
+    // The script below sets the reader's display settings on <html> before React hydrates
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: DISPLAY_SETTINGS_SCRIPT }} />
+      </head>
+      {/* Browser extensions add attributes to <body> before React hydrates (ColorZilla's
+          cz-shortcut-listen, Grammarly's data-gr-ext-installed); the page sets none of its own there */}
+      <body suppressHydrationWarning>
+        <AuthProvider>
+          <Header />
+          <main>
+            {children}
+          </main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

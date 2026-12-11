@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Quote } from 'lucide-react'
 import { orationsApi, lettersApi, sayingsApi } from '@/api'
+import { OrnamentDivider } from '@/app/components/ornaments'
 
 const AboutSection = () => {
   const [isVisible, setIsVisible] = useState(false)
@@ -46,9 +47,8 @@ const AboutSection = () => {
   }, [])
 
   return (
-    <section ref={sectionRef} className="section-parchment">
-      {/* Subtle background texture */}
-      <div className="subtle-texture bg-pattern-dots" />
+    <section ref={sectionRef} className="section-parchment about-section">
+      <OrnamentDivider className="about-divider" />
 
       <div className="section-container section-container--relative">
         <div className="about-content-grid">
@@ -60,6 +60,7 @@ const AboutSection = () => {
               <span className="section-label">
                 About the Text
               </span>
+              <span className="section-label-ar" lang="ar" dir="rtl">عن الكتاب</span>
             </div>
 
             <h2

@@ -261,6 +261,42 @@ export const postsApi = {
     }
   },
 
+  /**
+   * Posts of one type, asked for one by one rather than through their post-bases. A post-base can
+   * hold several texts, even of different types (one holds six orations and two sayings), and the
+   * listings above count bases and keep one post from each. This counts and pages through the posts
+   * themselves, in a fixed order, and can find one by its number. Each post comes with its
+   * translations and edition titles only (no paragraphs, footnotes or post-base heading).
+   */
+  async getPostsOfType(
+    type: string,
+    options: { editionTitle?: string; sermonNumber?: string; page?: number; pageSize?: number } = {}
+  ): Promise<ApiResponse> {
+    try {
+      const { editionTitle, sermonNumber, page = 1, pageSize = 25 } = options;
+      const params: Record<string, string | number | boolean> = {
+        'filters[type][$eq]': type,
+        'pagination[page]': page,
+        'pagination[pageSize]': pageSize,
+        // A fixed order, so the same page always holds the same post
+        'sort[0]': 'sermonNumber:asc',
+        'sort[1]': 'id:asc',
+        'populate[translations]': true,
+        'populate[editions][fields][0]': 'title',
+      };
+      if (editionTitle) params['filters[editions][title][$eqi]'] = editionTitle;
+      if (sermonNumber) params['filters[sermonNumber][$eq]'] = sermonNumber;
+
+      const response = await api.get('/api/posts', { params });
+      const body = response.data;
+      if (!body || !Array.isArray(body.data)) throw new Error('Invalid response format from API');
+      return { data: body.data, meta: body.meta };
+    } catch (error) {
+      console.error('Error fetching posts of type:', error);
+      throw error;
+    }
+  },
+
   async getPostBySlug(slug: string, type?: string): Promise<Post | null> {
     try {
       const params: any = {

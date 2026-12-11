@@ -89,7 +89,7 @@ export default function ManuscriptInformation({ embedded = false }: { embedded?:
           <dl className="ms-info__fields">
             <Field label="Library" value={ms.library} />
             <Field label="Location" value={[ms.city, ms.country].filter(Boolean).join(', ')} />
-            <Field label="Date (Hijri/Gregorian)" value={ms.date} />
+            <Field label={'Date (Hijri/\u200BGregorian)'} value={ms.date} />
             <Field label="Catalog no." value={ms.catalogNumber} />
             <Field label="Scribe" value={ms.scribe} />
             <Field label="Dimensions" value={ms.dimensions} />

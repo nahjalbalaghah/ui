@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { BookOpen, Download, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import Flourish from '@/app/components/flourish';
 
 export default function AboutNahjPage() {
   const [isVisible, setIsVisible] = useState(false);
@@ -36,7 +37,8 @@ export default function AboutNahjPage() {
   return (
     <div className="static-page static-page--padded">
       {/* Hero Section */}
-      <section className="static-page__hero--light">
+      <section className="static-page__hero--light flourish-host">
+        <Flourish left="f285r" right="f284v" />
         <div className="static-page__hero-light-inner">
           {/* Icon */}
           <div
@@ -121,7 +123,7 @@ export default function AboutNahjPage() {
                       <div key={theme.title} className="static-page__theme-item">
                         <div className="static-page__theme-bullet" />
                         <div>
-                          <span className="static-page__theme-label">{theme.title}:</span>
+                          <span className="static-page__theme-label">{theme.title}:</span>{' '}
                           <span className="static-page__theme-desc">{theme.description}</span>
                         </div>
                       </div>

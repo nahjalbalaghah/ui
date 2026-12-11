@@ -6,6 +6,7 @@ import { Button, Input } from '@/app/components/ui';
 import { useTextRefHighlight } from '@/app/hooks/useTextRefHighlight';
 import { ManuscriptComparisonModal } from '@/app/components/manuscripts';
 import Link from 'next/link';
+import Flourish from '@/app/components/flourish';
 
 function ConclusionsContent() {
   const [conclusions, setConclusions] = useState<Conclusion[]>([]);
@@ -154,12 +155,9 @@ function ConclusionsContent() {
   return (
     <div className="static-page">
       {/* Hero Section */}
-      <div className="static-page__hero">
-        {/* Decorative corners */}
-        <div className="static-page__hero-corner static-page__hero-corner--tl" />
-        <div className="static-page__hero-corner static-page__hero-corner--tr" />
-        <div className="static-page__hero-corner static-page__hero-corner--bl" />
-        <div className="static-page__hero-corner static-page__hero-corner--br" />
+      <div className="static-page__hero flourish-host">
+        {/* The illuminated opening after the colophon of the Qurʾān Ibn al-Bawwāb copied */}
+        <Flourish left="f285r" right="f284v" className="flourish--on-green" />
 
         <div className="static-page__hero-inner">
           {/* Arabic Title */}
@@ -179,7 +177,7 @@ function ConclusionsContent() {
           </h1>
 
           <p className="static-page__subtitle static-page__subtitle--white">
-            Al-Sharīf al-Raḍī's closing words to his compilation of Nahj al-Balaghah.
+            Al-Sharīf al-Raḍī's closing words to his compilation of <span className="whitespace-nowrap">Nahj al-Balaghah</span>.
           </p>
         </div>
       </div>

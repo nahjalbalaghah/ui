@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Readers' notes live at users/{uid}/notes/{noteId}. Each signed-in reader can read and write only
+// their own notes, and every note must have the expected shape. Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId}/notes/{noteId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isValidNote(note) {
+        return note.keys().hasOnly(['docKey', 'docType', 'docNumber', 'docTitle', 'postId', 'edition', 'paragraph', 'body', 'createdAt', 'updatedAt'])
+          && note.keys().hasAll(['docKey', 'docType', 'docNumber', 'docTitle', 'postId', 'edition', 'paragraph', 'body', 'createdAt', 'updatedAt'])
+          && note.docKey is string && note.docKey.size() > 0 && note.docKey.size() <= 120
+          && note.docType in ['orations', 'letters', 'sayings']
+          && note.docNumber is string && note.docNumber.size() <= 20
+          && note.docTitle is string && note.docTitle.size() <= 200
+          && note.postId is int
+          && note.edition is string && note.edition.size() <= 60
+          && (note.paragraph == null || (note.paragraph is string && note.paragraph.size() <= 30))
+          && note.body is string && note.body.size() > 0 && note.body.size() <= 10000
+          && note.updatedAt == request.time;
+      }
+
+      allow read, delete: if isOwner();
+      allow create: if isOwner()
+        && isValidNote(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      // Only the text of a note changes after it is written
+      allow update: if isOwner()
+        && isValidNote(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'updatedAt']);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

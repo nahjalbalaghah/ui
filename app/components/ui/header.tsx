@@ -2,7 +2,9 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Menu, X, Search, ArrowRight, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import DisplaySettingsMenu from './display-settings'
+import AccountMenu from '../auth/account-menu'
 
 interface DropdownItem {
   name: string;
@@ -77,7 +79,29 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [mobileDropdown, setMobileDropdown] = useState<string | null>(null)
+  const [searchValue, setSearchValue] = useState('')
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchButtonRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
+  const router = useRouter()
+
+  // Opening the search puts the cursor in it (the placeholder stays, lighter, until something is typed)
+  useEffect(() => {
+    if (isSearchOpen) requestAnimationFrame(() => searchInputRef.current?.focus())
+  }, [isSearchOpen])
+
+  const closeSearch = (returnFocus: boolean) => {
+    setIsSearchOpen(false)
+    if (returnFocus) searchButtonRef.current?.focus()
+  }
+
+  const submitSearch = (event: React.FormEvent) => {
+    event.preventDefault()
+    const query = searchValue.trim()
+    if (!query) return
+    closeSearch(false)
+    router.push(`/search?q=${encodeURIComponent(query)}`)
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -213,13 +237,19 @@ const Header = () => {
             </nav>
 
             <div className="header__actions">
+              <DisplaySettingsMenu />
+              <AccountMenu />
+
               <button
+                ref={searchButtonRef}
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 className={`header__search-btn ${isSearchOpen
                   ? 'header__search-btn--active'
                   : 'header__search-btn--default'
                   }`}
                 aria-label="Search"
+                aria-expanded={isSearchOpen}
+                aria-controls="header-search"
               >
                 <Search className="w-4 h-4" strokeWidth={1.5} />
                 <span className="header__search-label">Search</span>
@@ -244,20 +274,37 @@ const Header = () => {
         </div>
 
         <div
+          id="header-search"
           className={`header__search-panel ${isSearchOpen ? 'header__search-panel--open' : 'header__search-panel--closed'
             }`}
+          // Out of the tab order (and hidden from screen readers) while closed
+          inert={!isSearchOpen}
         >
           <div className="header__search-inner">
             <div className="header__search-container">
-              <div className="header__search-row">
-                <Search className="header__search-input-icon" />
+              <form className="header__search-row" role="search" onSubmit={submitSearch}>
+                <Search className="header__search-input-icon" aria-hidden="true" />
                 <input
-                  type="text"
-                  placeholder="Search sermons, letters, sayings..."
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(true) }}
+                  placeholder="Search orations, letters and sayings, in English or Arabic"
                   className="header__search-input"
-                  autoFocus={isSearchOpen}
+                  aria-label="Search the orations, letters and sayings"
+                  dir="auto"
                 />
-              </div>
+                <button
+                  type="submit"
+                  className="header__search-submit"
+                  disabled={!searchValue.trim()}
+                  aria-label="Show results"
+                >
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </form>
+              <p className="header__search-hint"><span className="whitespace-nowrap">Press Enter to search</span> · <span className="whitespace-nowrap">Esc to close</span></p>
             </div>
           </div>
         </div>

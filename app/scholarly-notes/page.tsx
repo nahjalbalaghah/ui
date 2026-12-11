@@ -40,7 +40,7 @@ export default function ScholarlyNotesPage() {
         <div className="scholarly-page__hero-inner">
           <div className="scholarly-page__hero-text">
             <div className="scholarly-page__hero-badge">
-              <FileText className="w-8 h-8 text-[#43896B]" />
+              <FileText className="w-8 h-8 text-[var(--color-legacy)]" />
               <span className="scholarly-page__hero-badge-text">Scholarly Notes</span>
             </div>
             <h1 className="scholarly-page__title">
@@ -62,7 +62,7 @@ export default function ScholarlyNotesPage() {
               <div className="scholarly-page__card-header">
                 <div className="scholarly-page__card-header-left">
                   <div className="scholarly-page__card-title-row">
-                    <BookOpen className="w-8 h-8 text-[#43896B]" />
+                    <BookOpen className="w-8 h-8 text-[var(--color-legacy)]" />
                     <h2 className="scholarly-page__card-title">
                       Tahera Qutbuddin's Edition and Translation
                     </h2>
@@ -97,7 +97,7 @@ export default function ScholarlyNotesPage() {
 
               <div className="scholarly-page__pdf-section">
                 <div className="scholarly-page__pdf-header">
-                  <FileText className="w-6 h-6 text-[#43896B]" />
+                  <FileText className="w-6 h-6 text-[var(--color-legacy)]" />
                   <h3 className="scholarly-page__pdf-title">View Scholarly Notes</h3>
                 </div>
                 <div className="scholarly-page__pdf-wrapper">

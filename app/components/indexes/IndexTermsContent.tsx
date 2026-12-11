@@ -219,7 +219,7 @@ export default function IndexTermsContent() {
                       <tr>
                         <th className="index-content__th">Section</th>
                         <th className="index-content__th">English Word</th>
-                        <th className="index-content__th index-content__th--center">Text References</th>
+                        <th className="index-content__th index-content__th--end">Text References</th>
                       </tr>
                     </thead>
                     <tbody className="index-content__tbody">
@@ -320,7 +320,7 @@ export default function IndexTermsContent() {
                         <tr>
                           <th className="index-content__th">Section</th>
                           <th className="index-content__th">English Word</th>
-                          <th className="index-content__th index-content__th--center">Text References</th>
+                          <th className="index-content__th index-content__th--end">Text References</th>
                         </tr>
                       </thead>
                       <tbody className="index-content__tbody">

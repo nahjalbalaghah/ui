@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { type Post, postsApi } from '@/api/posts';
 import { audioApi } from '@/api/audio';
@@ -12,6 +12,8 @@ import { ManuscriptComparisonModal, comparisonSection } from '../manuscripts';
 import { isSeparatelyNumbered } from '@/api/manuscripts';
 import AudioPlayer from './audio-player';
 import { getPostEditionTitles, postHasEdition } from '@/app/utils/preferences';
+import { NotesButton, TextNotes } from '../notes/notes-ui';
+import { noteDocKey, type NoteDoc } from '../notes/notes-store';
 
 interface ContentDetailsPageProps {
   contentType: 'orations' | 'letters' | 'sayings';
@@ -366,6 +368,37 @@ export default function ContentDetailsPage({ contentType, title, api, id: propId
     router.push(buildDetailsUrl(post.id));
   };
 
+  // The reader's notes belong to this text (shared by editions with the same numbering)
+  const sermonNumber = (content?.sermonNumber || '').trim();
+  const noteEdition = currentEditionTitle || 'Qutbuddin';
+  // Keyed by the shared number, as manuscripts are: Milani's Oration 1 is "4.1" and its notes are
+  // Oration 1's ("1.1"). An edition numbered on its own (ʿAṭṭār) keeps its own numbers and notes.
+  const noteNumber = isSeparatelyNumbered(noteEdition) ? sermonNumber : (manuscriptSection || sermonNumber);
+  const noteDoc = useMemo<NoteDoc | null>(() => {
+    if (!content || !sermonNumber) return null;
+    const heading = content.heading && content.heading !== 'Untitled' ? ` · ${content.heading}` : '';
+    return {
+      docKey: noteDocKey(contentType, noteNumber, noteEdition),
+      docType: contentType,
+      docNumber: noteNumber,
+      docTitle: `${getContentTypeLabel()} ${getDisplayNumber(sermonNumber)}${heading}`.slice(0, 200),
+      postId: content.id,
+      edition: currentEditionTitle,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [content?.id, content?.heading, sermonNumber, noteNumber, noteEdition, contentType, currentEditionTitle]);
+  const noteParagraphs = useMemo(() => {
+    const numbers = (content?.paragraphs || []).map(p => (p.number || '').trim()).filter(Boolean);
+    return Array.from(new Set(numbers)).sort((a, b) => {
+      const pa = a.split('.').map(Number);
+      const pb = b.split('.').map(Number);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+      }
+      return 0;
+    });
+  }, [content?.paragraphs]);
+
   if (loading) {
     return (
       <div className="content-details-page">
@@ -427,6 +460,8 @@ export default function ContentDetailsPage({ contentType, title, api, id: propId
   }
 
   return (
+    // Pinned paragraphs are renumbered between this edition's numbers (sermonNumber) and the notes'
+    <TextNotes doc={noteDoc} textNumber={sermonNumber} paragraphs={noteParagraphs}>
     <div className="content-details-page">
       <div className="content-details-container">
         {/* Header with back button and action buttons */}
@@ -501,6 +536,7 @@ export default function ContentDetailsPage({ contentType, title, api, id: propId
                 Manuscripts
               </Button>
             </Link>
+            <NotesButton className="content-details__action-btn" />
           </div>
         </div>
 
@@ -643,5 +679,6 @@ export default function ContentDetailsPage({ contentType, title, api, id: propId
         contentType={contentType}
       />
     </div>
+    </TextNotes>
   );
 }

@@ -275,7 +275,7 @@ export default function NamesPlacesContent() {
                         <th className="index-content__th">Section</th>
                         {appliedFilters.language === 'English' && <th className="index-content__th">English</th>}
                         {appliedFilters.language === 'Arabic' && <th className="index-content__th index-content__th--right index-content__th--nowrap">Arabic</th>}
-                        <th className="index-content__th index-content__th--center">Text References</th>
+                        <th className="index-content__th index-content__th--end">Text References</th>
                       </tr>
                     </thead>
                     <tbody className="index-content__tbody">
@@ -377,7 +377,7 @@ export default function NamesPlacesContent() {
                           <th className={`index-content__th ${appliedFilters.language === 'Arabic' ? 'index-content__th--right' : ''}`}>Section</th>
                           {appliedFilters.language === 'English' && <th className="index-content__th">English</th>}
                           {appliedFilters.language === 'Arabic' && <th className="index-content__th index-content__th--right index-content__th--nowrap">Arabic</th>}
-                          <th className="index-content__th index-content__th--center">Text References</th>
+                          <th className="index-content__th index-content__th--end">Text References</th>
                         </tr>
                       </thead>
                       <tbody className="index-content__tbody">
