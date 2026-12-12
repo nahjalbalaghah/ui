@@ -23516,7 +23516,6 @@ html[data-contrast="high"] .flourish {
   z-index: -1;
   pointer-events: none;
   container: hero-corners / size;
-  animation: hero-corners-in 1.6s ease-out 1.1s both;
 }
 
 @media (min-width: 640px) {
@@ -23528,12 +23527,6 @@ html[data-contrast="high"] .flourish {
 @media (min-width: 1024px) {
   .hero-corners {
     --hero-call: 14.44rem;
-  }
-}
-
-@keyframes hero-corners-in {
-  from {
-    opacity: 0;
   }
 }
 
@@ -23629,12 +23622,6 @@ html[data-contrast="high"] .flourish {
 /* The colour-blind palette's accent is a deeper orange: as faint against the card as the gold */
 html[data-palette="cvd"] .hero-corners {
   opacity: 0.6;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-corners {
-    animation: none;
-  }
 }
 
 html[data-contrast="high"] .hero-corners {
