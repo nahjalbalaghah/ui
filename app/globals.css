@@ -23606,7 +23606,6 @@ html[data-contrast="high"] .flourish {
 /* the wash, the sprite's right half */
 .hero-corners__palmette::before {
   background-color: var(--color-accent-light);
-  opacity: 0.5;
   -webkit-mask-position: 100% 0;
   mask-position: 100% 0;
 }
@@ -23614,7 +23613,6 @@ html[data-contrast="high"] .flourish {
 /* the outline, its left half */
 .hero-corners__palmette::after {
   background-color: var(--color-accent);
-  opacity: 0.9;
 }
 
 /* Too little room beside the calligraphy (under 44px a palmette): the frame alone, not a smudge */
@@ -23624,7 +23622,7 @@ html[data-contrast="high"] .flourish {
   }
 }
 
-/* The colour-blind palette's accent is a deeper orange: as faint against the card as the gold */
+/* The colour-blind palette's accent is a deeper orange: toned down to sit no heavier on the card than the gold */
 html[data-palette="cvd"] .hero-corners {
   opacity: 0.6;
 }
