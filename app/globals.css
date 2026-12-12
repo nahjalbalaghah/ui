@@ -9521,12 +9521,42 @@ h6 {
 }
 
 /* -- Action buttons row --------------------------------
-   The buttons wrap rather than scroll sideways: a sideways-scrolling row also clips its contents
-   vertically, which trapped the "Go to #" list inside a small scroll box */
+   On phones the buttons sit in one row that scrolls sideways */
 .content-details__actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-left: -1rem;
+  padding-left: 1rem;
+  margin-right: -1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .content-details__actions {
+    margin-left: 0;
+    padding-left: 0;
+    margin-right: 0;
+    padding-right: 0;
+    flex-wrap: wrap;
+  }
+}
+
+/* A sideways-scrolling row clips vertically too, so the "Go to #" list is positioned against the
+   header rather than its own box. Nothing between the two is positioned, which takes the list out of
+   the row's clipping; with no offsets set, it still drops from just under its button. */
+.content-details__header {
+  position: relative;
+}
+
+.content-details__jump-select .ui-select {
+  position: static;
+}
+
+/* The select's own width (100% would now be the header's) */
+.content-details__jump-select .ui-select__dropdown {
+  width: 9rem;
 }
 
 .content-details__action-btn {
