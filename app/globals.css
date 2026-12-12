@@ -23487,3 +23487,168 @@ html[data-contrast="high"] .flourish {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO CORNERS
+   A thin double gold frame inside the home hero's card, with a half-palmette growing from each of
+   its corners along both edges. The palmette is the right half of the upper palmette on f. 285r of
+   the Qurʾān that Ibn al-Bawwāb copied in Baghdad in 391 AH / 1000–01 CE (Chester Beatty, Is 1431),
+   cut down its centre line so the frame's rule stands for its axis, and mirrored across the corner's
+   diagonal for the other edge. The sprite (public/illumination/vines/f285r-half-palmette.png) is
+   outline | wash. The palmettes shrink to keep clear of the calligraphy, and leave the frame alone
+   where the card is too narrow. High contrast, forced colours and print go without.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* The corners' containing block and stacking context, so they sit on the card's ground and under its
+   text (its backdrop filter makes it both in most browsers; layout containment makes sure in all) */
+.hero-backdrop {
+  contain: layout;
+}
+
+.hero-corners {
+  /* the calligraphy's width (its height x 231/288), which the top palmettes keep clear of */
+  --hero-call: 9.625rem;
+  --hero-frame: 12px;
+  /* each palmette's length along its edge (100cqw is the card's width, where it's used) */
+  --hero-palmette: clamp(0px, (100cqw - var(--hero-call)) / 2 - var(--hero-frame) - 14px, 120px);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  container: hero-corners / size;
+  animation: hero-corners-in 1.6s ease-out 1.1s both;
+}
+
+@media (min-width: 640px) {
+  .hero-corners {
+    --hero-call: 12.03rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-corners {
+    --hero-call: 14.44rem;
+  }
+}
+
+@keyframes hero-corners-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The frame: two rules, 3px apart */
+.hero-corners::before,
+.hero-corners::after {
+  content: "";
+  position: absolute;
+  inset: var(--hero-frame);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+}
+
+.hero-corners::after {
+  inset: calc(var(--hero-frame) + 4px);
+  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+/* A point at each corner of the frame, mirrored so its palmettes grow into the card */
+.hero-corners__corner {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.hero-corners__corner--tl {
+  left: var(--hero-frame);
+  top: var(--hero-frame);
+}
+
+.hero-corners__corner--tr {
+  right: var(--hero-frame);
+  top: var(--hero-frame);
+  transform: scaleX(-1);
+}
+
+.hero-corners__corner--bl {
+  left: var(--hero-frame);
+  bottom: var(--hero-frame);
+  transform: scaleY(-1);
+}
+
+.hero-corners__corner--br {
+  right: var(--hero-frame);
+  bottom: var(--hero-frame);
+  transform: scale(-1, -1);
+}
+
+/* The half-palmette down the side, its axis on the rule; its mirror across the diagonal runs along
+   the top */
+.hero-corners__palmette {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--hero-palmette) * 273 / 597);
+  height: var(--hero-palmette);
+}
+
+.hero-corners__palmette--mirror {
+  transform-origin: 0 0;
+  transform: matrix(0, 1, 1, 0, 0, 0);
+}
+
+.hero-corners__palmette::before,
+.hero-corners__palmette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url("/illumination/vines/f285r-half-palmette.png") 0 0 / 200% 100% no-repeat;
+  mask: url("/illumination/vines/f285r-half-palmette.png") 0 0 / 200% 100% no-repeat;
+}
+
+/* the wash, the sprite's right half */
+.hero-corners__palmette::before {
+  background-color: var(--color-accent-light);
+  opacity: 0.5;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+
+/* the outline, its left half */
+.hero-corners__palmette::after {
+  background-color: var(--color-accent);
+  opacity: 0.9;
+}
+
+/* Too little room beside the calligraphy (under 44px a palmette): the frame alone, not a smudge */
+@container hero-corners (width < calc(9.625rem + 140px)) {
+  .hero-corners__corner {
+    display: none;
+  }
+}
+
+/* The colour-blind palette's accent is a deeper orange: as faint against the card as the gold */
+html[data-palette="cvd"] .hero-corners {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-corners {
+    animation: none;
+  }
+}
+
+html[data-contrast="high"] .hero-corners {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .hero-corners {
+    display: none;
+  }
+}
+
+@media print {
+  .hero-corners {
+    display: none;
+  }
+}

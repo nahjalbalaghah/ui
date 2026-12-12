@@ -101,6 +101,15 @@ const HeroSection = () => {
         {/* Main Content */}
         <div className="hero-main">
           <div className="hero-backdrop">
+            {/* A thin gold frame with a half-palmette growing from each corner (HERO CORNERS in globals.css) */}
+            <div className="hero-corners" aria-hidden="true">
+              {(['tl', 'tr', 'bl', 'br'] as const).map((corner) => (
+                <div key={corner} className={`hero-corners__corner hero-corners__corner--${corner}`}>
+                  <span className="hero-corners__palmette" />
+                  <span className="hero-corners__palmette hero-corners__palmette--mirror" />
+                </div>
+              ))}
+            </div>
             {/* Arabic Title Image */}
             <div className="hero-title-image-wrapper">
               <Image
