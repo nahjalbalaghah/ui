@@ -23494,8 +23494,8 @@ html[data-contrast="high"] .flourish {
    its corners along both edges. The palmette is the right half of the upper palmette on f. 285r of
    the Qurʾān that Ibn al-Bawwāb copied in Baghdad in 391 AH / 1000–01 CE (Chester Beatty, Is 1431),
    cut down its centre line so the frame's rule stands for its axis, and mirrored across the corner's
-   diagonal for the other edge. The sprite (public/illumination/vines/f285r-half-palmette.png) is
-   outline | wash. The palmettes shrink to keep clear of the calligraphy, and leave the frame alone
+   diagonal for the other edge. The sprite (public/illumination/vines/f285r-half-palmette.png, and a
+   -1x copy for standard screens) is outline | wash. The palmettes shrink to keep clear of the calligraphy, and leave the frame alone
    where the card is too narrow. High contrast, forced colours and print go without.
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -23596,6 +23596,10 @@ html[data-contrast="high"] .flourish {
   inset: 0;
   -webkit-mask: url("/illumination/vines/f285r-half-palmette.png") 0 0 / 200% 100% no-repeat;
   mask: url("/illumination/vines/f285r-half-palmette.png") 0 0 / 200% 100% no-repeat;
+  /* A copy at the size it's drawn on standard screens, and one at twice that on sharp ones: shrunk
+     much further by the browser, the lines turn jagged */
+  -webkit-mask-image: image-set(url("/illumination/vines/f285r-half-palmette-1x.png") 1x, url("/illumination/vines/f285r-half-palmette.png") 2x);
+  mask-image: image-set(url("/illumination/vines/f285r-half-palmette-1x.png") 1x, url("/illumination/vines/f285r-half-palmette.png") 2x);
 }
 
 /* the wash, the sprite's right half */
